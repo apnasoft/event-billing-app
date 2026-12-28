@@ -228,10 +228,13 @@ tr:last-child td{border-bottom:none}
 .doc,.doc *{-webkit-user-select:none;user-select:none}
 .doc ::selection{background:transparent;color:inherit}
 .doc ::-moz-selection{background:transparent;color:inherit}
-.doc-head{display:flex;justify-content:space-between;gap:20px;border-bottom:3px solid var(--brand);padding-bottom:18px;margin-bottom:22px}
-.doc-head .bname{font-size:22px;font-weight:800}
-.doc-head img{max-height:56px;max-width:180px;object-fit:contain}
-.doc-type{font-size:26px;font-weight:800;color:var(--brand);text-align:right;letter-spacing:.02em}
+.doc-head{display:flex;justify-content:space-between;gap:20px;border-bottom:3px solid var(--brand);padding-bottom:calc(18px * var(--head-scale,1));margin-bottom:calc(22px * var(--head-scale,1))}
+.doc-head>div:first-child{min-width:0}
+.doc-head .bname{font-size:calc(22px * var(--head-scale,1));font-weight:800;line-height:1.2;margin-bottom:var(--head-gap,4px)}
+.doc-head p{margin:0 0 var(--head-gap,4px);font-size:calc(15px * var(--head-scale,1));line-height:1.35}
+.doc-head>div:first-child>:last-child{margin-bottom:0}
+.doc-head img{display:block;max-height:calc(56px * var(--head-scale,1));max-width:calc(180px * var(--head-scale,1));object-fit:contain;margin:0 0 calc(var(--head-gap,4px) + 4px)}
+.doc-type{font-size:calc(26px * var(--head-scale,1));font-weight:800;color:var(--brand);text-align:right;letter-spacing:.02em;line-height:1.2}
 .doc-meta{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:22px;font-size:14px}
 .doc-meta h4{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
 .doc-meta p{margin:2px 0}
@@ -269,15 +272,16 @@ tr:last-child td{border-bottom:none}
 /* ---------- Design Studio: document design (data-head / data-frame / data-table on .doc) ---------- */
 .doc{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .doc .doc-head img{background:#fff}
-.doc[data-head="centered"] .doc-head{flex-direction:column;align-items:center;text-align:center;border-bottom:2px solid var(--brand)}
+.doc[data-head="centered"] .doc-head{flex-direction:column;align-items:center;text-align:center;border-bottom:2px solid var(--brand);gap:calc(var(--head-gap,4px) + 6px)}
 .doc[data-head="centered"] .doc-head>div{text-align:center}
-.doc[data-head="centered"] .doc-type{font-size:19px;letter-spacing:.22em;text-transform:uppercase;margin-top:4px}
-.doc[data-head="banner"] .doc-head{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;border-bottom:none;border-radius:10px;padding:18px 22px;align-items:center}
+.doc[data-head="centered"] .doc-head img{margin-left:auto;margin-right:auto}
+.doc[data-head="centered"] .doc-type{font-size:calc(19px * var(--head-scale,1));letter-spacing:.22em;text-transform:uppercase;margin-top:0}
+.doc[data-head="banner"] .doc-head{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;border-bottom:none;border-radius:10px;padding:calc(18px * var(--head-scale,1)) calc(22px * var(--head-scale,1));align-items:center}
 .doc[data-head="banner"] .doc-head .bname,.doc[data-head="banner"] .doc-head p,.doc[data-head="banner"] .doc-head .doc-type{color:#fff}
 .doc[data-head="banner"] .doc-head img{background:#fff;border-radius:8px;padding:4px}
-.doc[data-head="minimal"] .doc-head{border-bottom:1px solid var(--line);padding-bottom:14px;align-items:flex-end}
-.doc[data-head="minimal"] .doc-head .bname{font-size:20px}
-.doc[data-head="minimal"] .doc-type{font-size:14px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.doc[data-head="minimal"] .doc-head{border-bottom:1px solid var(--line);padding-bottom:calc(14px * var(--head-scale,1));align-items:flex-end}
+.doc[data-head="minimal"] .doc-head .bname{font-size:calc(20px * var(--head-scale,1))}
+.doc[data-head="minimal"] .doc-type{font-size:calc(14px * var(--head-scale,1));font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
 .doc[data-table="accent"] table th{background:var(--brand);color:#fff}
 .doc[data-table="lines"] table th{background:transparent;color:var(--ink);border-bottom:2px solid var(--brand)}
 .doc[data-table="striped"] table:not(.gst-table) tbody tr:nth-child(even) td{background:#f8f9fc}
@@ -290,27 +294,27 @@ tr:last-child td{border-bottom:none}
 [data-mv]{transform:translate(var(--mvx,0px),var(--mvy,0px))}
 .mv-inline{display:inline-block}
 /* GST invoice header wrapper + design variables */
-.gst-logo{text-align:center;margin-bottom:6px}
-.gst-logo img{max-height:52px;max-width:180px;object-fit:contain}
-.doc[data-head="banner"] .gst-head{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;padding:16px 18px 12px;border-radius:10px;margin-bottom:16px}
+.gst-logo{text-align:center;margin-bottom:calc(var(--head-gap,4px) + 2px)}
+.gst-logo img{max-height:calc(52px * var(--head-scale,1));max-width:calc(180px * var(--head-scale,1));object-fit:contain}
+.doc[data-head="banner"] .gst-head{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;padding:calc(16px * var(--head-scale,1)) calc(18px * var(--head-scale,1)) calc(12px * var(--head-scale,1));border-radius:10px;margin-bottom:16px}
 .doc[data-head="banner"] .gst-head .gst-title,.doc[data-head="banner"] .gst-head .gst-co,.doc[data-head="banner"] .gst-head .gst-sub{color:#fff}
-.doc[data-head="banner"] .gst-head .gst-contact{border-color:rgba(255,255,255,.6);margin:10px 0 0}
+.doc[data-head="banner"] .gst-head .gst-contact{border-color:rgba(255,255,255,.6);margin:calc(var(--head-gap,4px) * 2) 0 0}
 .doc[data-head="banner"] .gst-head .gst-logo img{background:#fff;border-radius:8px;padding:4px}
-.doc[data-head="centered"] .gst-title{letter-spacing:.26em;font-size:13px}
-.doc[data-head="centered"] .gst-co{font-size:27px}
+.doc[data-head="centered"] .gst-title{letter-spacing:.26em;font-size:calc(13px * var(--head-scale,1))}
+.doc[data-head="centered"] .gst-co{font-size:calc(27px * var(--head-scale,1))}
 .doc[data-head="centered"] .gst-contact{border-top-width:2px;border-bottom-width:2px}
-.doc[data-head="minimal"] .gst-title{text-align:left;letter-spacing:.2em;font-size:10.5px;color:var(--muted)}
-.doc[data-head="minimal"] .gst-co{text-align:left;font-size:22px;margin:2px 0}
+.doc[data-head="minimal"] .gst-title{text-align:left;letter-spacing:.2em;font-size:calc(10.5px * var(--head-scale,1));color:var(--muted)}
+.doc[data-head="minimal"] .gst-co{text-align:left;font-size:calc(22px * var(--head-scale,1));margin:2px 0}
 .doc[data-head="minimal"] .gst-sub{text-align:left}
 .doc[data-head="minimal"] .gst-logo{text-align:left}
 .doc[data-head="minimal"] .gst-contact{border-top:2px solid var(--g-strong,#444);border-bottom:1px solid var(--line)}
 /* GST tax invoice (Tally-style bill document) */
 .gst{font-size:13px;color:#111}
 @media screen{.gst{overflow-x:auto;overflow-y:hidden}} /* narrow screen par invoice table scroll ho, clip na ho */
-.gst-title{text-align:center;letter-spacing:.16em;font-weight:700;font-size:12px;color:var(--g-title,#222)}
-.gst-co{text-align:center;font-size:25px;font-weight:800;margin:3px 0 2px;color:var(--g-co,#111)}
-.gst-sub{text-align:center;font-size:13px;margin:1px 0}
-.gst-contact{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;border-top:1px solid var(--g-strong,#444);border-bottom:1px solid var(--g-strong,#444);padding:6px 2px;margin:10px 0 12px;font-size:12.5px}
+.gst-title{text-align:center;letter-spacing:.16em;font-weight:700;font-size:calc(12px * var(--head-scale,1));color:var(--g-title,#222)}
+.gst-co{text-align:center;font-size:calc(25px * var(--head-scale,1));font-weight:800;margin:3px 0 2px;color:var(--g-co,#111)}
+.gst-sub{text-align:center;font-size:calc(13px * var(--head-scale,1));margin:calc(var(--head-gap,4px) * .5) 0}
+.gst-contact{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;border-top:1px solid var(--g-strong,#444);border-bottom:1px solid var(--g-strong,#444);padding:6px 2px;margin:calc(var(--head-gap,4px) * 2) 0 calc(var(--head-gap,4px) * 2.5);font-size:calc(12.5px * var(--head-scale,1))}
 .gst-cols{display:flex;justify-content:space-between;gap:28px;flex-wrap:wrap}
 .gst-sec p{margin:1.5px 0;font-size:12.5px;line-height:1.45}
 .gst-sec h4{margin:0 0 2px;font-size:12.5px}
@@ -622,7 +626,7 @@ var DESIGN_TEMPLATES = [
   {id:"violet-festive", name:"Violet Festive", desc:"Violet accent, Trebuchet, banner header, rounded, striped", preset:"indigo", accent:"#7c3aed", font:"trebuchet", header:"banner", frame:"rounded", table:"striped"},
   {id:"ocean-aqua", name:"Ocean Aqua", desc:"Teal, Trebuchet, minimal header, soft table", preset:"teal", accent:"", font:"trebuchet", header:"minimal", frame:"none", table:"soft"}
 ];
-var DEFAULT_DESIGN = { preset:"indigo", accent:"", font:"segoe", header:"classic", frame:"none", table:"soft", titleEst:"", titleBill:"", footer:"", showLogo:true, showWatermark:true, wmOpacity:14, wmSize:62, wmBills:false, texts:[], mv:{} };
+var DEFAULT_DESIGN = { preset:"indigo", accent:"", font:"segoe", header:"classic", frame:"none", table:"soft", headSize:100, headGap:4, titleEst:"", titleBill:"", footer:"", showLogo:true, showWatermark:true, wmOpacity:14, wmSize:62, wmBills:false, texts:[], mv:{} };
 var designPreviewKind = "estimate";
 /* Move-text blocks: har key document ke ek visual element par data-mv="key" lagati hai (offsets state.design.mv[key] = {x,y} px).
    Har text line / table bar / row / totals line apna alag block hai — group-wise nahi, individual drag. */
@@ -1624,6 +1628,8 @@ function designOf(){
     header: designOneOf(DESIGN_HEADERS, raw.header, DEFAULT_DESIGN.header),
     frame: designOneOf(DESIGN_FRAMES, raw.frame, DEFAULT_DESIGN.frame),
     table: designOneOf(DESIGN_TABLES, raw.table, DEFAULT_DESIGN.table),
+    headSize: designClamp(raw.headSize, 70, 130, DEFAULT_DESIGN.headSize),
+    headGap: designClamp(raw.headGap, 0, 20, DEFAULT_DESIGN.headGap),
     titleEst: String(raw.titleEst==null?"":raw.titleEst).slice(0,60),
     titleBill: String(raw.titleBill==null?"":raw.titleBill).slice(0,60),
     footer: String(raw.footer==null?"":raw.footer).slice(0,120),
@@ -1705,7 +1711,7 @@ function docOpen(kind){
   var d = designOf(), t = designTheme(d);
   var style = "--brand:"+t.accent+";--brand2:"+t.accent2+";--brand-soft:"+t.soft+";--ink:"+t.ink+";--muted:"+t.muted+";--line:"+t.line+";--line-soft:"+t.lineSoft+";--th-bg:"+t.th
     + ";--g-strong:"+t.gStrong+";--g-soft:"+t.gSoft+";--g-title:"+t.gTitle+";--g-ink:"+t.gInk+";--g-co:"+t.gCo
-    + ";font-family:"+docFont(d)+";--wm-op:"+(d.wmOpacity/100)+";--wm-size:"+d.wmSize+"%;--wm-max:"+Math.round(d.wmSize*540/62)+"px";
+    + ";font-family:"+docFont(d)+";--wm-op:"+(d.wmOpacity/100)+";--wm-size:"+d.wmSize+"%;--wm-max:"+Math.round(d.wmSize*540/62)+"px;--head-scale:"+(d.headSize/100)+";--head-gap:"+d.headGap+"px";
   return '<div class="doc" id="printDoc" data-doc="'+kind+'" data-head="'+d.header+'" data-frame="'+d.frame+'" data-table="'+d.table+'" style="'+style+'">';
 }
 function watermarkHtml(d, kind){
@@ -1725,6 +1731,8 @@ function setDesign(k, v){
   else if(k==="showLogo"||k==="showWatermark"||k==="wmBills"){ d[k]=!!v; }
   else if(k==="wmOpacity"){ d.wmOpacity=designClamp(v, 4, 40, d.wmOpacity); }
   else if(k==="wmSize"){ d.wmSize=designClamp(v, 35, 85, d.wmSize); }
+  else if(k==="headSize"){ d.headSize=designClamp(v, 70, 130, d.headSize); }
+  else if(k==="headGap"){ d.headGap=designClamp(v, 0, 20, d.headGap); }
   else if(k==="titleEst"||k==="titleBill"){ d[k]=String(v==null?"" : v).slice(0,60); }
   else if(k==="footer"){ d.footer=String(v==null?"":v).slice(0,120); }
   else if(k==="mv"){
@@ -1826,7 +1834,7 @@ function toggleDesign(el){ if(!el || !el.getAttribute) return; setDesign(el.getA
 function slideDesign(el){ if(!el || !el.getAttribute) return; setDesign(el.getAttribute("data-k"), el.value); }
 function textDesign(el){ if(!el || !el.getAttribute) return; setDesign(el.getAttribute("data-k"), el.value); }
 function resetDesign(){
-  if(!confirm("Design ko default par reset karna hai? (Estimate / bill / catalog / customer data safe rahega; design, template, custom texts aur item positions default ho jayenge)")) return;
+  if(!confirm("Design ko default par reset karna hai? (Estimate / bill / catalog / customer data safe rahega; design, template, custom texts, header size aur item positions default ho jayenge)")) return;
   designTextDraft = null;
   state.design = JSON.parse(JSON.stringify(DEFAULT_DESIGN)); save();
   render(); toast("Design default par reset ho gaya ✓");
@@ -1855,6 +1863,10 @@ function syncDesignControls(){
   var sz = document.getElementById("ds-wmSize"); if(sz && String(sz.value)!==String(d.wmSize)) sz.value = d.wmSize;
   var o1 = document.getElementById("ds-wmOpVal"); if(o1) o1.textContent = d.wmOpacity + "%";
   var o2 = document.getElementById("ds-wmSizeVal"); if(o2) o2.textContent = d.wmSize + "%";
+  var hs = document.getElementById("ds-headSize"); if(hs && String(hs.value)!==String(d.headSize)) hs.value = d.headSize;
+  var hg = document.getElementById("ds-headGap"); if(hg && String(hg.value)!==String(d.headGap)) hg.value = d.headGap;
+  var hso = document.getElementById("ds-headSizeVal"); if(hso) hso.textContent = d.headSize + "%";
+  var hgo = document.getElementById("ds-headGapVal"); if(hgo) hgo.textContent = d.headGap + "px";
   var mvN = mvMovedCount(d), mvInfo = document.getElementById("designMvInfo");
   if(mvInfo) mvInfo.textContent = mvN ? (mvN+" item"+(mvN===1?"":"s")+" moved") : "0 moved — drag any item in preview";
   var mvBtn = document.getElementById("ds-mvReset"); if(mvBtn){ mvBtn.disabled = !mvN; mvBtn.textContent = mvN ? "↺ Reset item positions ("+mvN+")" : "↺ Reset item positions"; }
@@ -2004,7 +2016,7 @@ function deleteDesignText(id){
 }
 function viewDesign(){
   var d = designOf(), t = designTheme(d);
-  var s = '<div class="page-head"><div><h1>🎨 Design Studio</h1><p class="sub">Ready-made template chuno, colour / font / layout fine-tune karo, custom text add karo aur kisi bhi item ko drag karke move karo — sab live preview aur sabhi documents (estimate, GST invoice, simple bill) par turant lagta hai. Changes auto-save hote hain.</p></div>'
+  var s = '<div class="page-head"><div><h1>🎨 Design Studio</h1><p class="sub">Ready-made template chuno, colour / font / layout / header size fine-tune karo, custom text add karo aur kisi bhi item ko drag karke move karo — sab live preview aur sabhi documents (estimate, GST invoice, simple bill) par turant lagta hai. Changes auto-save hote hain.</p></div>'
         + '<div class="row-actions"><a class="btn secondary" href="#/estimates">▤ Estimates</a><a class="btn secondary" href="#/bills">₹ Bills</a><button type="button" class="btn secondary" id="ds-moveBtn" onclick="jumpToMove()" title="Preview mein koi bhi item drag karke move karo">↔ Move items</button><button type="button" class="btn secondary" onclick="resetDesign()">↺ Reset to default</button></div></div>';
   s += '<div class="design-grid"><div class="design-panel">';
   // 0 — ready-made templates (choose full format in one click)
@@ -2039,6 +2051,11 @@ function viewDesign(){
      + '</div><span class="ds-label">Items table style</span><div class="seg">'
      + DESIGN_TABLES.map(function(x){ var on = d.table===x.id; return '<button type="button" class="'+(on?'on':'')+'" data-k="table" data-v="'+x.id+'" aria-pressed="'+on+'" onclick="pickDesign(this)">'+esc(x.name)+'</button>'; }).join('')
      + '</div></div>';
+  // 2b — header size & line spacing (logo, name, address/contact lines, title; estimate + simple bill + GST)
+  s += '<div class="card"><h2>📏 Header size &amp; spacing</h2>'
+     + '<label class="slider-row"><span>Header size</span><input type="range" min="70" max="130" step="5" id="ds-headSize" data-k="headSize" value="'+d.headSize+'" oninput="slideDesign(this)"><output id="ds-headSizeVal">'+d.headSize+'%</output></label>'
+     + '<label class="slider-row"><span>Line gap</span><input type="range" min="0" max="20" step="1" id="ds-headGap" data-k="headGap" value="'+d.headGap+'" oninput="slideDesign(this)"><output id="ds-headGapVal">'+d.headGap+'px</output></label>'
+     + '<p class="ds-note">Header ke logo, business name, address / phone / email aur title ka size chhota-bada karo; <b>Line gap</b> se in lines ke beech ka fasla set karo (<b>0</b> = ekdum compact, default 4px). Estimate, simple bill aur GST invoice teeno par lagta hai.</p></div>';
   // 3 — titles & footer
   s += '<div class="card"><h2>✏️ Titles &amp; footer</h2>'
      + '<div class="field"><label for="ds-titleEst">Estimate title</label><input id="ds-titleEst" data-k="titleEst" value="'+esc(d.titleEst)+'" placeholder="Estimate" maxlength="60" oninput="textDesign(this)"><span class="hint">Jaise: Estimate, Quotation, Proposal</span></div>'
