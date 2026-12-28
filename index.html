@@ -228,7 +228,9 @@ tr:last-child td{border-bottom:none}
 .doc,.doc *{-webkit-user-select:none;user-select:none}
 .doc ::selection{background:transparent;color:inherit}
 .doc ::-moz-selection{background:transparent;color:inherit}
-.doc-head{display:flex;justify-content:space-between;gap:20px;border-bottom:3px solid var(--brand);padding-bottom:calc(18px * var(--head-scale,1));margin-bottom:calc(22px * var(--head-scale,1))}
+/* Horizontal divider drag (data-mv="docDivider") */
+.doc-head-divider{border-bottom:3px solid var(--brand);margin-bottom:calc(22px * var(--head-scale,1));width:100%}
+.doc-head{display:flex;justify-content:space-between;gap:20px;padding-bottom:calc(18px * var(--head-scale,1))}
 .doc-head>div:first-child{min-width:0}
 .doc-head .bname{font-size:calc(22px * var(--head-scale,1));font-weight:800;line-height:1.2;margin-bottom:var(--head-gap,4px)}
 .doc-head p{margin:0 0 var(--head-gap,4px);font-size:calc(15px * var(--head-scale,1));line-height:1.35}
@@ -631,8 +633,8 @@ var designPreviewKind = "estimate";
 /* Move-text blocks: har key document ke ek visual element par data-mv="key" lagati hai (offsets state.design.mv[key] = {x,y} px).
    Har text line / table bar / row / totals line apna alag block hai — group-wise nahi, individual drag. */
 var MV_LABELS = {
-  bizLogo:"Business logo", bizName:"Business name", bizAddr:"Business address", bizPhone:"Business phone", bizEmail:"Business email",
-  docTitle:"Document title", docStamp:"Status stamp",
+    bizLogo:"Business logo", bizName:"Business name", bizAddr:"Business address", bizPhone:"Business phone", bizEmail:"Business email",
+  docDivider:"Header divider line", docTitle:"Document title", docStamp:"Status stamp",
   infoLabel:"Doc info heading", infoNo:"Doc number", infoIssue:"Issue date", estInfoValid:"Valid-through date", billInfoSource:"Source estimate line", billInfoTerms:"Payment terms line",
   custLabel:"Customer heading", custName:"Customer name", custPhone:"Customer phone", custEmail:"Customer email",
   eventLabel:"Event heading", eventName:"Event name", eventVenue:"Venue", eventDates:"Event dates",
@@ -2017,7 +2019,7 @@ function deleteDesignText(id){
 function viewDesign(){
   var d = designOf(), t = designTheme(d);
   var s = '<div class="page-head"><div><h1>🎨 Design Studio</h1><p class="sub">Ready-made template chuno, colour / font / layout / header size fine-tune karo, custom text add karo aur kisi bhi item ko drag karke move karo — sab live preview aur sabhi documents (estimate, GST invoice, simple bill) par turant lagta hai. Changes auto-save hote hain.</p></div>'
-        + '<div class="row-actions"><a class="btn secondary" href="#/estimates">▤ Estimates</a><a class="btn secondary" href="#/bills">₹ Bills</a><button type="button" class="btn secondary" id="ds-moveBtn" onclick="jumpToMove()" title="Preview mein koi bhi item drag karke move karo">↔ Move items</button><button type="button" class="btn secondary" onclick="resetDesign()">↺ Reset to default</button></div></div>';
+        + '<div class="row-actions"><a class="btn secondary" href="#/estimates">▤ Estimates</a><a class="btn secondary" href="#/bills">₹ Bills</a><button type="button" class="btn secondary" id="ds-moveBtn" onclick="jumpToMove()" title="Preview mein koi bhi item drag karke move karo">↔ Move items</button><button type="button" class="btn secondary" onclick="resetDesign()">↺ Reset to default</button><button type="button" class="btn primary" onclick="save()">💾 Save</button></div></div>';
   s += '<div class="design-grid"><div class="design-panel">';
   // 0 — ready-made templates (choose full format in one click)
   s += '<div class="card"><h2>✨ Ready-made templates <span class="badge ver">'+DESIGN_TEMPLATES.length+'</span></h2>'
@@ -2165,7 +2167,8 @@ function docHeadHtml(dz, titleTxt, stampHtml){
        + businessBlock(dz)
        + '</div><div><div class="doc-type"'+mvStyle(dz,"docTitle")+'>'+esc(titleTxt)+'</div>'
        + (stampHtml ? '<span class="mv-inline"'+mvStyle(dz,"docStamp")+'>'+stampHtml+'</span>' : '')
-       + '</div></div>';
+       + '</div></div>'
+       + '<div class="doc-head-divider"'+mvStyle(dz,"docDivider")+'></div>';
 }
 function viewEstimateDoc(e){
   var sub = subTotal(e.items), disc = estDiscount(e), total = estTotal(e);
