@@ -454,6 +454,10 @@ body.mv-dragging, body.mv-dragging *{cursor:grabbing !important}
 .mv-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px}
 .mv-bar .badge{white-space:nowrap}
 .mv-bar .btn.small{padding:6px 10px;font-size:12px}
+.mv-hint{display:inline-flex;align-items:center;gap:5px;border:1px dashed var(--brand);background:var(--brand-soft);color:var(--brand);font:inherit;font-size:11.5px;font-weight:700;line-height:1.2;padding:4px 10px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:transform .12s ease,box-shadow .12s ease}
+.mv-hint:hover{transform:translateY(-1px);box-shadow:0 2px 8px rgba(0,0,0,.14)}
+.design-stage .doc [data-mv].mv-flash{outline:2px dashed var(--brand) !important;outline-offset:3px;animation:mvFlash .9s ease-in-out 2;border-radius:4px}
+@keyframes mvFlash{0%,100%{outline-color:var(--brand)}50%{outline-color:transparent}}
 @media(max-width:1050px){.design-grid{grid-template-columns:minmax(0,1fr)}.design-stage{max-height:none}}
 @media(max-width:900px){
   .nav{scrollbar-width:none}
@@ -1605,6 +1609,29 @@ function resetDesignMoves(){
   mvTip("0 moved — drag any text in preview");
   toast("Text positions reset ho gayi ✓");
 }
+/* Header / preview-bar shortcut: flash every draggable text block so the drag option is easy to discover. */
+function jumpToMove(){
+  if(typeof document==="undefined") return;
+  var stage = document.getElementById("designStage");
+  if(!stage) return;
+  try{ if(stage.scrollIntoView) stage.scrollIntoView({behavior:"smooth", block:"center"}); }
+  catch(e){ if(stage.scrollIntoView) stage.scrollIntoView(); }
+  var paper = document.getElementById("designPaper");
+  var els = (paper && paper.querySelectorAll) ? paper.querySelectorAll("[data-mv]") : [];
+  for(var i=0;i<els.length;i++){
+    if(!els[i] || !els[i].classList) continue;
+    els[i].classList.remove("mv-flash");
+    void els[i].offsetWidth; /* reflow so the animation restarts on repeated clicks */
+    els[i].classList.add("mv-flash");
+  }
+  setTimeout(function(){
+    var p2 = document.getElementById("designPaper");
+    var e2 = (p2 && p2.querySelectorAll) ? p2.querySelectorAll("[data-mv]") : [];
+    for(var j=0;j<e2.length;j++){ if(e2[j] && e2[j].classList) e2[j].classList.remove("mv-flash"); }
+  }, 2000);
+  mvTip("👆 Preview mein kisi bhi text block ko pakad kar drag karo");
+  toast("✋ Preview mein text block ko drag karke move karo (double-click = reset)");
+}
 function pickDesign(el){ if(!el || !el.getAttribute) return; var v = el.getAttribute("data-v"); setDesign(el.getAttribute("data-k"), (v===null || v===undefined) ? el.value : v); } // option buttons: data-v; <select>: value
 function toggleDesign(el){ if(!el || !el.getAttribute) return; setDesign(el.getAttribute("data-k"), !!el.checked); }
 function slideDesign(el){ if(!el || !el.getAttribute) return; setDesign(el.getAttribute("data-k"), el.value); }
@@ -1691,7 +1718,7 @@ function setDesignPreview(kind){
 function viewDesign(){
   var d = designOf(), t = designTheme(d);
   var s = '<div class="page-head"><div><h1>🎨 Design Studio</h1><p class="sub">Estimate aur bill PDF ka format-design yahan se customize karo — jo badloge turant live preview aur sabhi documents (estimate, GST invoice, simple bill) par lagega. Changes auto-save hote hain.</p></div>'
-        + '<div class="row-actions"><a class="btn secondary" href="#/estimates">▤ Estimates</a><a class="btn secondary" href="#/bills">₹ Bills</a><button class="btn secondary" onclick="resetDesign()">↺ Reset to default</button></div></div>';
+        + '<div class="row-actions"><a class="btn secondary" href="#/estimates">▤ Estimates</a><a class="btn secondary" href="#/bills">₹ Bills</a><button type="button" class="btn secondary" id="ds-moveBtn" onclick="jumpToMove()" title="Preview mein text drag karke move karo">↔ Move text</button><button type="button" class="btn secondary" onclick="resetDesign()">↺ Reset to default</button></div></div>';
   s += '<div class="design-grid"><div class="design-panel">';
   // 1 — colour theme
   s += '<div class="card"><h2>🎨 Colour theme</h2><div class="preset-grid">'
@@ -1742,7 +1769,7 @@ function viewDesign(){
   var plabel = designPreviewKind==="estimate" ? "Estimate PDF preview" : (designPreviewKind==="gst" ? "GST Invoice PDF preview" : "Simple Bill PDF preview");
   s += '<div class="design-preview-col"><div class="design-bar"><div class="tabs" id="designTabs">'
      + tabs.map(function(x){ return '<button type="button" class="tab'+(designPreviewKind===x[0]?' active':'')+'" data-v="'+x[0]+'" onclick="setDesignPreview(\''+x[0]+'\')">'+x[1]+'</button>'; }).join('')
-     + '</div><span class="badge active" id="designPreviewLabel">'+plabel+'</span></div>'
+     + '</div><button type="button" class="mv-hint" id="ds-mvHint" onclick="jumpToMove()" title="Click karke draggable text blocks highlight karo — phir preview mein kisi bhi text block ko drag karo">✋ Drag text to move</button><span class="badge active" id="designPreviewLabel">'+plabel+'</span></div>'
      + '<div class="design-stage no-print" id="designStage"><div id="designPaper">'+designSampleDoc()+'</div></div>'
      + '<p class="ds-note">👆 Live preview — yahi design actual estimate/bill PDF (print) par lagega. Preview mein aapke saved estimates/bills ka data dikhta hai; kisi bhi text block ko <b>drag</b> karke move karo (double-click = reset that block).</p>'
      + '<p class="ds-note">PDF ke liye estimate/bill page par ⬇ Download PDF dabao aur print dialog mein <b>Background graphics</b> ON rakho taaki colours aur watermark print hon.</p>'
