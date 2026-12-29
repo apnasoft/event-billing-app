@@ -259,7 +259,7 @@ tr:last-child td{border-bottom:none}
 .doc .totals-doc{margin-left:auto;width:300px;margin-top:16px;font-size:15px}
 .doc .totals-doc .line{display:flex;justify-content:space-between;padding:6px 0}
 .doc .totals-doc .grand{border-top:2px solid var(--ink);font-weight:800;font-size:18px}
-.doc .terms{margin-top:26px;font-size:13px;color:#374151;white-space:pre-line;background:#f8f9fc;border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.doc .terms{margin-top:26px;font-size:calc(13px * var(--terms-size,1));color:var(--terms-color,#374151);white-space:pre-line;background:var(--terms-bg,#f8f9fc);border:1px solid var(--line);border-radius:calc(10px * var(--terms-pad,1));padding:calc(14px * var(--terms-pad,1)) calc(16px * var(--terms-pad,1));width:var(--terms-w,100%);max-width:100%;box-sizing:border-box}
 .doc-foot{margin-top:30px;display:flex;justify-content:space-between;font-size:13px;color:var(--foot-col,var(--muted))}
 /* Custom text lines (Design Studio → Custom text): estimate/bill/GST dono mein extra lines */
 .doc-ct{margin:12px 0;font-size:13.5px;line-height:1.5;color:#1f2937;white-space:normal;overflow-wrap:anywhere}
@@ -592,12 +592,24 @@ body.mv-dragging, body.mv-dragging *{cursor:grabbing !important}
   .doc-type{text-align:left}
   .kv{grid-template-columns:120px 1fr}
 }
+/* Single-page print fit: off-screen measurement clone (sirf height naapne ke liye; screen par kabhi dikhta nahi).
+   .pf-measure par wahi rules lagte hain jo print page (703px wide) par @media(max-width:900px) se lagte hain. */
+.pf-measure-wrap{position:absolute !important;left:-100000px !important;top:0 !important;height:0;overflow:visible;visibility:hidden !important;pointer-events:none !important;margin:0 !important;padding:0 !important}
+.pf-measure .doc-head{flex-direction:column}
+.pf-measure .doc-type{text-align:left}
+.pf-measure .kv{grid-template-columns:120px 1fr}
 @media print{
   html,body{background:#fff !important;background-image:none !important}
   .sidebar,.main .no-print,.toast{display:none !important}
   .main{padding:0;max-width:none;margin:0}
   .wrap{display:block}
   .doc{border:none;box-shadow:none;border-radius:0;max-width:none;padding:10mm 4mm;overflow:visible}
+  #printDoc{zoom:var(--print-zoom,1)} /* fit-to-one-page scale: JS print se pehle set karta hai (default 1) */
+  /* Zoom ke andar fixed watermark page-center se hat jaata hai — tab doc ka watermark hide karke
+     body-level page watermark print karte hain (preparePrintFit banata hai). */
+  #printDoc[data-print-zoom] .doc-watermark{display:none !important}
+  body > .print-wm-global{display:block;position:fixed;inset:0;pointer-events:none;z-index:0}
+  body > .print-wm-global img{position:absolute;top:50%;left:50%;width:var(--wm-size,62%);max-width:var(--wm-max,540px);height:auto;transform:translate(-50%,-50%);opacity:var(--wm-op,.14);-webkit-print-color-adjust:exact;print-color-adjust:exact;animation:none !important}
   .doc-watermark{position:fixed;inset:0;width:auto;border-radius:0} /* har PDF page par repeat */
   .doc-watermark img{position:fixed;top:50%;left:50%;width:var(--wm-size,62%);max-width:var(--wm-max,540px)} /* aur page ke center mein */
   .doc,.doc *{-webkit-user-select:none !important;user-select:none !important}
@@ -717,7 +729,7 @@ var DESIGN_TEMPLATES = [
   {id:"sidebar-modern", name:"Sidebar Modern", desc:"Navy, Calibri, side-bar header, soft shadow, grid table", preset:"navy", accent:"", font:"calibri", header:"side", frame:"shadow", table:"grid"},
   {id:"maroon-boxed", name:"Maroon Boxed", desc:"Royal Maroon, Cambria, boxed header, dashed frame, dark table", preset:"royal", accent:"", font:"cambria", header:"boxed", frame:"dashed", table:"ink"}
 ];
-var DEFAULT_DESIGN = { preset:"indigo", accent:"", font:"segoe", header:"classic", frame:"none", table:"soft", pad:"normal", headSize:100, headGap:4, logoSize:100, titleEst:"", titleBill:"", footer:"", titleColor:"", footerColor:"", showLogo:true, showWatermark:true, wmOpacity:14, wmSize:62, wmBills:false, texts:[], lines:[], sign:"", sigSize:100, showSign:true, insta:"", showQr:true, qrSize:100, mv:{} };
+var DEFAULT_DESIGN = { preset:"indigo", accent:"", font:"segoe", header:"classic", frame:"none", table:"soft", pad:"normal", headSize:100, headGap:4, logoSize:100, titleEst:"", titleBill:"", footer:"", titleColor:"", footerColor:"", showLogo:true, showWatermark:true, wmOpacity:14, wmSize:62, wmBills:false, texts:[], lines:[], sign:"", sigSize:100, showSign:true, insta:"", showQr:true, qrSize:100, termsSize:100, termsColor:"", termsBg:"", termsWidth:100, termsPad:100, mv:{} };
 var designPreviewKind = "estimate";
 /* Move-text blocks: har key document ke ek visual element par data-mv="key" lagati hai (offsets state.design.mv[key] = {x,y} px).
    Har text line / table bar / row / totals line apna alag block hai — group-wise nahi, individual drag. */
@@ -1786,6 +1798,11 @@ function designOf(){
     insta: String(raw.insta==null?"":raw.insta).trim().slice(0,120),
     showQr: raw.showQr!==false,
     qrSize: designClamp(raw.qrSize, 60, 160, DEFAULT_DESIGN.qrSize),
+    termsSize: designClamp(raw.termsSize, 80, 160, DEFAULT_DESIGN.termsSize),
+    termsColor: designHex(raw.termsColor),
+    termsBg: designHex(raw.termsBg),
+    termsWidth: designClamp(raw.termsWidth, 40, 100, DEFAULT_DESIGN.termsWidth),
+    termsPad: designClamp(raw.termsPad, 40, 250, DEFAULT_DESIGN.termsPad),
     mv: designMv(raw.mv)
   };
 }
@@ -1859,13 +1876,148 @@ function docOpen(kind){
   var style = "--brand:"+t.accent+";--brand2:"+t.accent2+";--brand-soft:"+t.soft+";--ink:"+t.ink+";--muted:"+t.muted+";--line:"+t.line+";--line-soft:"+t.lineSoft+";--th-bg:"+t.th
     + ";--g-strong:"+t.gStrong+";--g-soft:"+t.gSoft+";--g-title:"+t.gTitle+";--g-ink:"+t.gInk+";--g-co:"+t.gCo
     + ";font-family:"+docFont(d)+";--wm-op:"+(d.wmOpacity/100)+";--wm-size:"+d.wmSize+"%;--wm-max:"+Math.round(d.wmSize*540/62)+"px;--logo-scale:"+(d.logoSize/100)+";--head-scale:"+(d.headSize/100)+";--head-gap:"+d.headGap+"px"
-    + (d.titleColor ? ";--title-col:"+d.titleColor : "") + (d.footerColor ? ";--foot-col:"+d.footerColor : "");
+    + (d.titleColor ? ";--title-col:"+d.titleColor : "") + (d.footerColor ? ";--foot-col:"+d.footerColor : "")
+    + (d.termsSize!==100 ? ";--terms-size:"+(d.termsSize/100) : "")
+    + (d.termsColor ? ";--terms-color:"+d.termsColor : "")
+    + (d.termsBg ? ";--terms-bg:"+d.termsBg : "")
+    + (d.termsWidth!==100 ? ";--terms-w:"+d.termsWidth+"%" : "")
+    + (d.termsPad!==100 ? ";--terms-pad:"+(d.termsPad/100) : "");
+
   return '<div class="doc" id="printDoc" data-doc="'+kind+'" data-head="'+d.header+'" data-frame="'+d.frame+'" data-table="'+d.table+'" style="'+style+'" data-pad="'+d.pad+'">';
 }
 function watermarkHtml(d, kind){
   var show = kind==="estimate" ? d.showWatermark : d.wmBills;
   if(!show) return "";
   return '<div class="doc-watermark" aria-hidden="true"><img src="'+WATERMARK_LOGO+'" alt="" draggable="false"></div>';
+}
+/* ============================== Single-page print fit ==============================
+   A4 (210×297mm) par @page margin 14mm 12mm → printable area 186×269mm. Document agar isse
+   lamba hai to print se pehle --print-zoom calculate hota hai (sirf @media print me lagta hai;
+   screen/Design Studio preview par koi asar nahi). Isse har estimate/bill ek hi page par print hota hai. */
+var PRINT_A4 = { wmm:210, hmm:297, mx:12, my:14 }; // @page{margin:14mm 12mm} — CSS se match
+function printPageBox(){
+  var mm = 96 / 25.4;
+  return { w:(PRINT_A4.wmm - 2*PRINT_A4.mx) * mm, h:(PRINT_A4.hmm - 2*PRINT_A4.my) * mm };
+}
+/* @media print wale padding/border rules (print CSS se match; pad compact/roomy frame padding ko override karta hai). */
+function printDocBox(doc){
+  var frame = String((doc && doc.getAttribute && doc.getAttribute("data-frame")) || "none");
+  var pad = String((doc && doc.getAttribute && doc.getAttribute("data-pad")) || "normal");
+  var py = 10, px = 4, b = [0,0,0,0]; // mm; border px [top,right,bottom,left]
+  if(frame==="line" || frame==="double" || frame==="rounded" || frame==="dashed" || frame==="topbar" || frame==="shadow"){ py = 11; px = 8; }
+  if(frame==="line") b = [1.5,1.5,1.5,1.5];
+  else if(frame==="double") b = [4,4,4,4];
+  else if(frame==="rounded" || frame==="dashed") b = [2,2,2,2];
+  else if(frame==="topbar") b = [6,1,1,1];
+  else if(frame==="shadow") b = [1,1,1,1];
+  if(pad==="compact"){ py = 8; px = 5; } else if(pad==="roomy"){ py = 14; px = 9; }
+  return { py:py, px:px, b:b };
+}
+function printFitZoom(doc){
+  if(!doc || !doc.cloneNode || typeof document==="undefined" || !document.body) return 1;
+  var pb = printPageBox(), box = printDocBox(doc);
+  var wrap = document.createElement("div");
+  wrap.className = "pf-measure-wrap";
+  wrap.setAttribute("aria-hidden", "true");
+  wrap.style.width = pb.w + "px";
+  var clone = doc.cloneNode(true);
+  clone.removeAttribute("id");
+  if(clone.classList) clone.classList.add("pf-measure");
+  clone.style.maxWidth = "none";
+  clone.style.width = pb.w + "px";
+  clone.style.margin = "0";
+  clone.style.boxShadow = "none";
+  clone.style.borderRadius = "0";
+  clone.style.overflow = "visible";
+  clone.style.borderStyle = "solid";
+  clone.style.borderColor = "transparent";
+  clone.style.borderWidth = box.b[0]+"px "+box.b[1]+"px "+box.b[2]+"px "+box.b[3]+"px";
+  clone.style.padding = box.py + "mm " + box.px + "mm";
+  clone.style.zoom = "1";
+  /* Clone ke images naye hote hain (src abhi decode nahi hua) — naturalWidth 0 par height 0
+     naap li jaati thi. Original images ka intrinsic size attribute copy karo taaki layout sahi ho. */
+  try{
+    var oi = doc.querySelectorAll("img"), ci = clone.querySelectorAll("img");
+    for(var i=0; i<ci.length && i<oi.length; i++){
+      if(oi[i].naturalWidth > 0 && oi[i].naturalHeight > 0){
+        ci[i].width = oi[i].naturalWidth;
+        ci[i].height = oi[i].naturalHeight;
+      }
+    }
+  }catch(e){}
+  wrap.appendChild(clone);
+  document.body.appendChild(wrap);
+  var measure = function(){
+    return clone.getBoundingClientRect ? clone.getBoundingClientRect().height : (clone.offsetHeight || 0);
+  };
+  var h = measure();
+  var k = 1;
+  if(h > pb.h){
+    // 0.985 safety: sub-pixel/page-break rounding se doosra page na bane
+    k = Math.max(0.25, (pb.h * 0.985) / h);
+    /* zoom badalne par layout reflow hota hai, isliye 3 baar refine karo */
+    for(var it=0; it<3; it++){
+      clone.style.zoom = String(k);
+      var h2 = measure();
+      if(!(h2 > 0)) break;
+      if(h2 <= pb.h * 0.985) break;
+      k = Math.max(0.25, k * ((pb.h * 0.985) / h2));
+    }
+  }
+  document.body.removeChild(wrap);
+  if(!(h > 0)) return 1;
+  return Math.min(1, k);
+}
+/* Zoom lagne par doc ka fixed watermark page-center se hatch jaata hai, isliye body-level
+   global watermark (body > .print-wm-global) print karte hain. Ye sirf print ke liye hai. */
+function printGlobalWatermark(doc){
+  var old = document.querySelector("body > .print-wm-global");
+  if(old && old.parentNode) old.parentNode.removeChild(old);
+  if(!doc) return;
+  var src = doc.querySelector(".doc-watermark img");
+  if(!src) return;
+  var d = designOf();
+  var host = document.createElement("div");
+  host.className = "print-wm-global";
+  host.setAttribute("aria-hidden", "true");
+  host.setAttribute("style", "--wm-size:"+d.wmSize+"%;--wm-max:"+Math.round(d.wmSize*540/62)+"px;--wm-op:"+(d.wmOpacity/100));
+  var img = document.createElement("img");
+  img.src = src.getAttribute("src");
+  img.alt = "";
+  host.appendChild(img);
+  if(document.body) document.body.appendChild(host);
+}
+function clearPrintFit(){
+  var doc = document.getElementById("printDoc");
+  if(doc && doc.removeAttribute){
+    doc.removeAttribute("data-print-zoom");
+    doc.style.removeProperty("--print-zoom");
+  }
+  var wm = document.querySelector("body > .print-wm-global");
+  if(wm && wm.parentNode) wm.parentNode.removeChild(wm);
+}
+/* Print se pehle doc par --print-zoom set karo (fit zaroori ho tabhi). Design Studio preview skip. */
+function preparePrintFit(){
+  var doc = document.getElementById("printDoc");
+  if(!doc) return 1;
+  if(doc.closest && doc.closest(".design-stage")) return 1;
+  var k = 1;
+  try{ k = printFitZoom(doc); }catch(e){ k = 1; }
+  if(k < 1){
+    doc.style.setProperty("--print-zoom", String(Math.round(k*1000)/1000));
+    if(doc.setAttribute) doc.setAttribute("data-print-zoom", String(Math.round(k*1000)/1000));
+    try{ printGlobalWatermark(doc); }catch(e){}
+  } else {
+    doc.style.removeProperty("--print-zoom");
+    if(doc.removeAttribute) doc.removeAttribute("data-print-zoom");
+    var wm = document.querySelector("body > .print-wm-global");
+    if(wm && wm.parentNode) wm.parentNode.removeChild(wm);
+  }
+  return k;
+}
+function printDocNow(){
+  preparePrintFit();
+  window.print();
 }
 /* ============================== Signature logo + Instagram QR (Design Studio) ============================== */
 function instaUrl(v){
@@ -2212,6 +2364,10 @@ function setDesign(k, v){
   else if(k==="showLogo"||k==="showWatermark"||k==="wmBills"||k==="showSign"||k==="showQr"){ d[k]=!!v; }
   else if(k==="sigSize"){ d.sigSize=designClamp(v, 40, 200, d.sigSize); }
   else if(k==="qrSize"){ d.qrSize=designClamp(v, 60, 160, d.qrSize); }
+else if(k==="termsSize"){ d.termsSize=designClamp(v, 80, 160, d.termsSize); }
+else if(k==="termsWidth"){ d.termsWidth=designClamp(v, 40, 100, d.termsWidth); }
+else if(k==="termsPad"){ d.termsPad=designClamp(v, 40, 250, d.termsPad); }
+else if(k==="termsColor"||k==="termsBg"){ var tcol = v ? designHex(v) : ""; if(v && !tcol) return; d[k] = tcol; }
   else if(k==="insta"){ d.insta=String(v==null?"":v).trim().slice(0,120); }
   else if(k==="wmOpacity"){ d.wmOpacity=designClamp(v, 4, 40, d.wmOpacity); }
   else if(k==="wmSize"){ d.wmSize=designClamp(v, 35, 85, d.wmSize); }
@@ -2235,8 +2391,19 @@ function setDesign(k, v){
 }
 /* ---- Drag-to-move text in the Design Studio preview ---- */
 var mvDrag = null;
+var mvMode = true; /* "Move items" mode: ON par hi items draggable hain; OFF par typing/clicking normal chalega */
+function mvSetMode(on){
+  mvMode = !!on;
+  if(document.body && document.body.classList){
+    if(mvMode) document.body.classList.add("mv-mode-on"); else document.body.classList.remove("mv-mode-on");
+  }
+  mvTip(mvMode ? "Move mode ON — preview mein kisi bhi item ko drag karke move karo" : "Move mode OFF — typing / clicking normally chalega");
+  if(typeof syncDesignControls==="function") syncDesignControls();
+}
+function toggleMove(){ mvSetMode(!mvMode); }
 function mvTip(txt){ var t = document.getElementById("designMvInfo"); if(t && txt!=null) t.textContent = txt; }
 function mvDown(ev){
+  if(!mvMode) return; /* Move mode OFF => inputs/buttons work normally */
   if(!ev || !ev.target || !ev.target.closest) return;
   var paper = document.getElementById("designPaper");
   if(!paper) return;
@@ -2320,13 +2487,13 @@ function toggleDesign(el){ if(!el || !el.getAttribute) return; setDesign(el.getA
 function slideDesign(el){ if(!el || !el.getAttribute) return; setDesign(el.getAttribute("data-k"), el.value); }
 function textDesign(el){ if(!el || !el.getAttribute) return; setDesign(el.getAttribute("data-k"), el.value); }
 function resetDesign(){
-  if(!confirm("Design ko default par reset karna hai? (Estimate / bill / catalog / customer data safe rahega; design, template, custom texts + lines, signature logo, Instagram QR, header/logo size, title/footer colours aur item positions default ho jayenge)")) return;
+  if(!confirm("Design ko default par reset karna hai? (Estimate / bill / catalog / customer data safe rahega; design, template, custom texts + lines, signature logo, Instagram QR, header/logo size, title/footer/terms colours + terms styling, aur item positions default ho jayenge)")) return;
   designTextDraft = null; designLineDraft = null;
   state.design = JSON.parse(JSON.stringify(DEFAULT_DESIGN)); save();
   render(); toast("Design default par reset ho gaya ✓");
 }
 function clearDesignColor(k){ // title / footer text colour wapas theme default par
-  if(k!=="titleColor" && k!=="footerColor") return;
+  if(k!=="titleColor" && k!=="footerColor" && k!=="termsColor" && k!=="termsBg") return;
   setDesign(k, "");
 }
 function saveDesignNow(){ // Design Studio ka explicit Save button (changes har waqt auto-save hote hain; ye confirm + normalize karta hai)
@@ -2374,6 +2541,18 @@ function syncDesignControls(){
   var sgo = document.getElementById("ds-sigSizeVal"); if(sgo) sgo.textContent = d.sigSize + "%";
   var qrs = document.getElementById("ds-qrSize"); if(qrs && String(qrs.value)!==String(d.qrSize)) qrs.value = d.qrSize;
   var qro = document.getElementById("ds-qrSizeVal"); if(qro) qro.textContent = d.qrSize + "%";
+  var tss = document.getElementById("ds-termsSize"); if(tss && String(tss.value)!==String(d.termsSize)) tss.value = d.termsSize;
+  var tso = document.getElementById("ds-termsSizeVal"); if(tso) tso.textContent = d.termsSize + "%";
+  var tws = document.getElementById("ds-termsWidth"); if(tws && String(tws.value)!==String(d.termsWidth)) tws.value = d.termsWidth;
+  var two = document.getElementById("ds-termsWidthVal"); if(two) two.textContent = d.termsWidth + "%";
+  var tps = document.getElementById("ds-termsPad"); if(tps && String(tps.value)!==String(d.termsPad)) tps.value = d.termsPad;
+  var tpo = document.getElementById("ds-termsPadVal"); if(tpo) tpo.textContent = d.termsPad + "%";
+  var tci2 = document.getElementById("ds-termsColor"); if(tci2){ var tc2 = d.termsColor || "#374151"; if(tci2.value!==tc2) tci2.value = tc2; }
+  var tch2 = document.getElementById("ds-termsColorHex"); if(tch2) tch2.textContent = d.termsColor ? d.termsColor.toUpperCase() : "Default";
+  var tcb2 = document.getElementById("ds-termsColorClear"); if(tcb2) tcb2.disabled = !d.termsColor;
+  var tbi2 = document.getElementById("ds-termsBg"); if(tbi2){ var tb2 = d.termsBg || "#f8f9fc"; if(tbi2.value!==tb2) tbi2.value = tb2; }
+  var tbh2 = document.getElementById("ds-termsBgHex"); if(tbh2) tbh2.textContent = d.termsBg ? d.termsBg.toUpperCase() : "Default";
+  var tbb2 = document.getElementById("ds-termsBgClear"); if(tbb2) tbb2.disabled = !d.termsBg;
   var igh = document.getElementById("ds-instaHint");
   if(igh){ var ighUrl = instaUrl(d.insta); igh.hidden = !ighUrl; var igc = document.getElementById("ds-instaUrl"); if(igc) igc.textContent = ighUrl; }
   var mvN = mvMovedCount(d), mvInfo = document.getElementById("designMvInfo");
@@ -2662,7 +2841,7 @@ function designExtrasCardHtml(d){
 function viewDesign(){
   var d = designOf(), t = designTheme(d);
   var s = '<div class="page-head"><div><h1>🎨 Design Studio</h1><p class="sub">Ready-made template chuno, colour / font / naye header, frame, table styles / page spacing / header size / logo size fine-tune karo, nayi divider lines aur custom text add karo aur kisi bhi item ko drag karke move karo — sab live preview aur sabhi documents (estimate, GST invoice, simple bill) par turant lagta hai. Changes auto-save hote hain.</p></div>'
-        + '<div class="row-actions"><a class="btn secondary" href="#/estimates">▤ Estimates</a><a class="btn secondary" href="#/bills">₹ Bills</a><button type="button" class="btn secondary" id="ds-moveBtn" onclick="jumpToMove()" title="Preview mein koi bhi item drag karke move karo">↔ Move items</button><button type="button" class="btn secondary" onclick="resetDesign()">↺ Reset to default</button><button type="button" class="btn primary" onclick="saveDesignNow()">💾 Save</button></div></div>';
+        + '<div class="row-actions"><a class="btn secondary" href="#/estimates">▤ Estimates</a><a class="btn secondary" href="#/bills">₹ Bills</a><button type="button" class="btn secondary" id="ds-moveBtn" onclick="toggleMove();jumpToMove()" title="Preview mein koi bhi item drag karke move karo">↔ Move items</button><button type="button" class="btn secondary" onclick="resetDesign()">↺ Reset to default</button><button type="button" class="btn primary" onclick="saveDesignNow()">💾 Save</button></div></div>';
   s += '<div class="design-grid"><div class="design-panel">';
   // 0 — ready-made templates (choose full format in one click)
   s += '<div class="card"><h2>✨ Ready-made templates <span class="badge ver">'+DESIGN_TEMPLATES.length+'</span></h2>'
@@ -2711,7 +2890,14 @@ function viewDesign(){
      + '<div class="field" style="margin-bottom:0"><label for="ds-footer">Footer note</label><input id="ds-footer" data-k="footer" value="'+esc(d.footer)+'" placeholder="Thank you for your business!" maxlength="120" oninput="textDesign(this)"><span class="hint">Khali chhodne par default "Thank you for your business!" aayega.</span></div>'
      + '<div class="tf-color-row"><label for="ds-titleColor">Title colour</label><input type="color" id="ds-titleColor" data-k="titleColor" value="'+(d.titleColor||t.accent)+'" oninput="slideDesign(this)"><button type="button" class="btn secondary small" id="ds-titleColorClear" onclick="clearDesignColor(\'titleColor\')"'+(d.titleColor?'':' disabled')+'>↺ Default</button><code id="ds-titleColorHex">'+(d.titleColor?d.titleColor.toUpperCase():'Default')+'</code></div>'
      + '<div class="tf-color-row"><label for="ds-footerColor">Footer colour</label><input type="color" id="ds-footerColor" data-k="footerColor" value="'+(d.footerColor||t.muted)+'" oninput="slideDesign(this)"><button type="button" class="btn secondary small" id="ds-footerColorClear" onclick="clearDesignColor(\'footerColor\')"'+(d.footerColor?'':' disabled')+'>↺ Default</button><code id="ds-footerColorHex">'+(d.footerColor?d.footerColor.toUpperCase():'Default')+'</code></div>'
-     + '<p class="ds-note"><b>Title colour</b> estimate / simple bill ke title aur GST invoice ke "GST INVOICE" heading par lagta hai; <b>Footer colour</b> neeche ki footer lines par (GST invoice ki signatory/footer row sameth). <b>↺ Default</b> se theme ka original colour wapas. Banner header me title white rehta hai.</p></div>';
+     + '<p class="ds-note"><b>Title colour</b> estimate / simple bill ke title aur GST invoice ke "GST INVOICE" heading par lagta hai; <b>Footer colour</b> neeche ki footer lines par (GST invoice ki signatory/footer row sameth). <b>↺ Default</b> se theme ka original colour wapas. Banner header me title white rehta hai.</p></div>' +
+      '<div class="card"><h2>📝 Terms block styling</h2>' +
+      '<label class="slider-row"><span>Terms box width</span><input type="range" min="40" max="100" step="5" id="ds-termsWidth" data-k="termsWidth" value="'+d.termsWidth+'" oninput="slideDesign(this)"><output id="ds-termsWidthVal">'+d.termsWidth+'%</output></label>' +
+      '<label class="slider-row"><span>Terms box padding</span><input type="range" min="40" max="250" step="10" id="ds-termsPad" data-k="termsPad" value="'+d.termsPad+'" oninput="slideDesign(this)"><output id="ds-termsPadVal">'+d.termsPad+'%</output></label>' +
+      '<label class="slider-row"><span>Terms font size</span><input type="range" min="80" max="160" step="5" id="ds-termsSize" data-k="termsSize" value="'+d.termsSize+'" oninput="slideDesign(this)"><output id="ds-termsSizeVal">'+d.termsSize+'%</output></label>' +
+      '<div class="tf-color-row"><label for="ds-termsColor">Terms text colour</label><input type="color" id="ds-termsColor" data-k="termsColor" value="'+(d.termsColor||'#374151')+'" oninput="slideDesign(this)"><button type="button" class="btn secondary small" id="ds-termsColorClear" onclick="clearDesignColor(\'termsColor\')"'+(d.termsColor?'':' disabled')+'>↺ Default</button><code id="ds-termsColorHex">'+(d.termsColor?d.termsColor.toUpperCase():'Default')+'</code></div>' +
+      '<div class="tf-color-row"><label for="ds-termsBg">Terms background</label><input type="color" id="ds-termsBg" data-k="termsBg" value="'+(d.termsBg||'#f8f9fc')+'" oninput="slideDesign(this)"><button type="button" class="btn secondary small" id="ds-termsBgClear" onclick="clearDesignColor(\'termsBg\')"'+(d.termsBg?'':' disabled')+'>↺ Default</button><code id="ds-termsBgHex">'+(d.termsBg?d.termsBg.toUpperCase():'Default')+'</code></div>' +
+      '<p class="ds-note"><b>Terms block</b> (estimate notes + bill terms) ka font size, text colour aur background colour — sab documents par lagta hai.</p></div>';
   // 3b — custom text lines (extra text anywhere in the format)
   s += designTextsCardHtml(d);
   // 3c — divider lines (add new horizontal lines anywhere in the format)
@@ -2833,7 +3019,7 @@ function viewEstimateDoc(e){
             : e.status==="sent" ? '<span class="stamp blue">Sent</span>' : "";
   var s = '<div class="page-head no-print"><div><h1>Estimate '+esc(e.number)+' <span class="badge ver">Ver. '+e.version+'</span> '+statusBadge(e.status)+'</h1>'
         + '<p class="sub">This preview is exactly what prints to PDF — the saved version\'s values, locked at save time.</p></div>'
-        + '<div class="row-actions"><a class="btn secondary" href="#/estimates">← All estimates</a><a class="btn secondary" href="#/design">🎨 Design</a><button class="btn" onclick="window.print()">⬇ Download PDF</button></div></div>';
+        + '<div class="row-actions"><a class="btn secondary" href="#/estimates">← All estimates</a><a class="btn secondary" href="#/design">🎨 Design</a><button class="btn" onclick="printDocNow()">⬇ Download PDF</button></div></div>';
   s += '<div class="card no-print"><div class="row-actions">';
   if(e.status==="draft"){
     s += '<a class="btn" href="#/estimates/'+e.id+'/edit">Edit draft</a><button class="btn green" onclick="markSent(\''+e.id+'\')">Mark as sent</button>'
@@ -3204,7 +3390,7 @@ function viewBillDetail(bill){
   var received = billReceived(bill), balance = billBalance(bill), st = billStatus(bill);
   var pct = bill.total>0 ? Math.min(100, received/bill.total*100) : 100;
   var s = '<div class="page-head no-print"><div><h1>Bill '+esc(bill.number)+' '+payBadge(st)+'</h1><p class="sub">From estimate <a href="#/estimates/'+bill.estimateId+'/preview">'+esc(bill.estimateNumber)+' · Ver. '+bill.version+'</a> · Issued '+fmtDateShort(bill.issueDate)+'</p></div>'
-        + '<div class="row-actions"><a class="btn secondary" href="#/bills">← All bills</a><a class="btn secondary" href="#/design">🎨 Design</a><button class="btn" onclick="window.print()">⬇ Download PDF</button></div></div>';
+        + '<div class="row-actions"><a class="btn secondary" href="#/bills">← All bills</a><a class="btn secondary" href="#/design">🎨 Design</a><button class="btn" onclick="printDocNow()">⬇ Download PDF</button></div></div>';
   var fmtNow = bill.invoiceFormat==="simple" ? "simple" : "gst";
   var termsOpts = ["","Credit","Cash","Advance","Part Payment","Bank Transfer","UPI","Cheque"];
   s += '<div class="card no-print"><h2>Billing options</h2><div class="grid2">'
@@ -3725,10 +3911,14 @@ window.addEventListener("hashchange", render);
 document.addEventListener("pointermove", mvMove);
 document.addEventListener("pointerup", mvUp);
 document.addEventListener("pointercancel", mvUp);
-// PDF/print se pehle agar kuch text select/highlight hai to hata do — highlight PDF mein nahi jana chahiye.
+// PDF/print se pehle: (1) selected/highlighted text hata do — highlight PDF mein nahi jana chahiye;
+// (2) document ko ek A4 page me fit karne ke liye --print-zoom set karo (Ctrl+P / browser menu print par bhi).
 window.addEventListener("beforeprint", function(){
   try{ var sel = window.getSelection ? window.getSelection() : (document.getSelection ? document.getSelection() : null); if(sel && sel.removeAllRanges) sel.removeAllRanges(); }catch(e){}
+  try{ preparePrintFit(); }catch(e){}
 });
+// Print dialog band hone ke baad temporary zoom/watermark hata do (screen par kuch na badle).
+window.addEventListener("afterprint", function(){ try{ clearPrintFit(); }catch(e){} });
 render();
 </script>
 </body>
