@@ -229,7 +229,8 @@ tr:last-child td{border-bottom:none}
 .doc ::selection{background:transparent;color:inherit}
 .doc ::-moz-selection{background:transparent;color:inherit}
 /* Horizontal divider drag (data-mv="docDivider") */
-.doc-head-divider{border-bottom:3px solid var(--brand);margin-bottom:calc(22px * var(--head-scale,1));width:100%}
+.doc-head-divider{position:relative;border-bottom:3px solid var(--brand);margin-bottom:calc(22px * var(--head-scale,1));width:100%}
+.doc-head-divider::after{content:"";position:absolute;left:0;right:0;top:-6px;bottom:-6px}
 .doc-head{display:flex;justify-content:space-between;gap:20px;padding-bottom:calc(18px * var(--head-scale,1))}
 .doc-head>div:first-child{min-width:0}
 .doc-head .bname{font-size:calc(22px * var(--head-scale,1));font-weight:800;line-height:1.2;margin-bottom:var(--head-gap,4px)}
@@ -274,14 +275,17 @@ tr:last-child td{border-bottom:none}
 /* ---------- Design Studio: document design (data-head / data-frame / data-table on .doc) ---------- */
 .doc{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .doc .doc-head img{background:#fff}
-.doc[data-head="centered"] .doc-head{flex-direction:column;align-items:center;text-align:center;border-bottom:2px solid var(--brand);gap:calc(var(--head-gap,4px) + 6px)}
+.doc[data-head="centered"] .doc-head{flex-direction:column;align-items:center;text-align:center;gap:calc(var(--head-gap,4px) + 6px)}
+.doc[data-head="centered"] .doc-head-divider{border-bottom-width:2px}
 .doc[data-head="centered"] .doc-head>div{text-align:center}
 .doc[data-head="centered"] .doc-head img{margin-left:auto;margin-right:auto}
 .doc[data-head="centered"] .doc-type{font-size:calc(19px * var(--head-scale,1));letter-spacing:.22em;text-transform:uppercase;margin-top:0}
 .doc[data-head="banner"] .doc-head{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;border-bottom:none;border-radius:10px;padding:calc(18px * var(--head-scale,1)) calc(22px * var(--head-scale,1));align-items:center}
+.doc[data-head="banner"] .doc-head-divider{display:none}
 .doc[data-head="banner"] .doc-head .bname,.doc[data-head="banner"] .doc-head p,.doc[data-head="banner"] .doc-head .doc-type{color:#fff}
 .doc[data-head="banner"] .doc-head img{background:#fff;border-radius:8px;padding:4px}
-.doc[data-head="minimal"] .doc-head{border-bottom:1px solid var(--line);padding-bottom:calc(14px * var(--head-scale,1));align-items:flex-end}
+.doc[data-head="minimal"] .doc-head{padding-bottom:calc(14px * var(--head-scale,1));align-items:flex-end}
+.doc[data-head="minimal"] .doc-head-divider{border-bottom:1px solid var(--line)}
 .doc[data-head="minimal"] .doc-head .bname{font-size:calc(20px * var(--head-scale,1))}
 .doc[data-head="minimal"] .doc-type{font-size:calc(14px * var(--head-scale,1));font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
 .doc[data-table="accent"] table th{background:var(--brand);color:#fff}
@@ -1841,6 +1845,10 @@ function resetDesign(){
   state.design = JSON.parse(JSON.stringify(DEFAULT_DESIGN)); save();
   render(); toast("Design default par reset ho gaya ✓");
 }
+function saveDesignNow(){ // Design Studio ka explicit Save button (changes har waqt auto-save hote hain; ye confirm + normalize karta hai)
+  state.design = designOf(); save(); syncDesignControls();
+  toast("💾 Design save ho gaya ✓");
+}
 function syncDesignControls(){
   if(typeof document==="undefined") return;
   var d = designOf(), t = designTheme(d);
@@ -2019,7 +2027,7 @@ function deleteDesignText(id){
 function viewDesign(){
   var d = designOf(), t = designTheme(d);
   var s = '<div class="page-head"><div><h1>🎨 Design Studio</h1><p class="sub">Ready-made template chuno, colour / font / layout / header size fine-tune karo, custom text add karo aur kisi bhi item ko drag karke move karo — sab live preview aur sabhi documents (estimate, GST invoice, simple bill) par turant lagta hai. Changes auto-save hote hain.</p></div>'
-        + '<div class="row-actions"><a class="btn secondary" href="#/estimates">▤ Estimates</a><a class="btn secondary" href="#/bills">₹ Bills</a><button type="button" class="btn secondary" id="ds-moveBtn" onclick="jumpToMove()" title="Preview mein koi bhi item drag karke move karo">↔ Move items</button><button type="button" class="btn secondary" onclick="resetDesign()">↺ Reset to default</button><button type="button" class="btn primary" onclick="save()">💾 Save</button></div></div>';
+        + '<div class="row-actions"><a class="btn secondary" href="#/estimates">▤ Estimates</a><a class="btn secondary" href="#/bills">₹ Bills</a><button type="button" class="btn secondary" id="ds-moveBtn" onclick="jumpToMove()" title="Preview mein koi bhi item drag karke move karo">↔ Move items</button><button type="button" class="btn secondary" onclick="resetDesign()">↺ Reset to default</button><button type="button" class="btn primary" onclick="saveDesignNow()">💾 Save</button></div></div>';
   s += '<div class="design-grid"><div class="design-panel">';
   // 0 — ready-made templates (choose full format in one click)
   s += '<div class="card"><h2>✨ Ready-made templates <span class="badge ver">'+DESIGN_TEMPLATES.length+'</span></h2>'
