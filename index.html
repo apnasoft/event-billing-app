@@ -291,14 +291,30 @@ tr:last-child td{border-bottom:none}
 .doc[data-head="minimal"] .doc-head-divider{border-bottom:1px solid var(--line)}
 .doc[data-head="minimal"] .doc-head .bname{font-size:calc(20px * var(--head-scale,1))}
 .doc[data-head="minimal"] .doc-type{font-size:calc(14px * var(--head-scale,1));font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+/* Layout & style extras: naye header styles (side bar + boxed) */
+.doc[data-head="side"] .doc-head{background:var(--brand-soft);border-left:6px solid var(--brand);border-radius:10px;padding:calc(16px * var(--head-scale,1)) calc(20px * var(--head-scale,1));align-items:center}
+.doc[data-head="side"] .doc-head-divider{display:none}
+.doc[data-head="side"] .doc-head img{background:#fff;border-radius:8px;padding:3px}
+.doc[data-head="side"] .gst-head{background:var(--brand-soft);border-left:6px solid var(--brand);border-radius:10px;padding:calc(16px * var(--head-scale,1)) calc(20px * var(--head-scale,1)) calc(12px * var(--head-scale,1));margin-bottom:16px}
+.doc[data-head="side"] .gst-head .gst-logo img{background:#fff;border-radius:8px;padding:3px}
+.doc[data-head="boxed"] .doc-head{border:1.5px solid var(--brand);border-radius:14px;padding:calc(16px * var(--head-scale,1)) calc(20px * var(--head-scale,1));align-items:center}
+.doc[data-head="boxed"] .doc-head-divider{display:none}
+.doc[data-head="boxed"] .gst-head{border:1.5px solid var(--brand);border-radius:14px;padding:calc(16px * var(--head-scale,1)) calc(20px * var(--head-scale,1)) calc(12px * var(--head-scale,1));margin-bottom:16px}
 .doc[data-table="accent"] table th{background:var(--brand);color:#fff}
 .doc[data-table="lines"] table th{background:transparent;color:var(--ink);border-bottom:2px solid var(--brand)}
 .doc[data-table="striped"] table:not(.gst-table) tbody tr:nth-child(even) td{background:#f8f9fc}
 .doc[data-table="striped"] table:not(.gst-table) tbody tr.pkg-sub td{background:#f2f4f9}
 .doc[data-table="striped"] .gst-table tr.gst-item:nth-child(even) td{background:#f8f9fc}
+.doc[data-table="ink"] table th{background:var(--ink);color:#fff;border-bottom-color:var(--ink)}
+.doc[data-table="grid"] table th,.doc[data-table="grid"] table td{border:1px solid var(--line)}
+.doc[data-table="plain"] table th{background:transparent;color:var(--muted);font-size:11px;letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid var(--line)}
+.doc[data-table="plain"] table td{border-bottom:1px solid var(--line-soft,var(--line))}
 .doc[data-frame="line"]{border:1.5px solid var(--brand)}
 .doc[data-frame="double"]{border:4px double var(--brand)}
 .doc[data-frame="rounded"]{border:2px solid var(--brand);border-radius:16px}
+.doc[data-frame="dashed"]{border:2px dashed var(--brand)}
+.doc[data-frame="topbar"]{border:1px solid var(--line);border-top:6px solid var(--brand)}
+.doc[data-frame="shadow"]{border:1px solid var(--line);box-shadow:0 14px 36px rgba(16,24,60,.16)}
 /* Move text: har block apni --mvx/--mvy offset se shift hota hai (Design Studio drag; state.design.mv) */
 [data-mv]{transform:translate(var(--mvx,0px),var(--mvy,0px))}
 .mv-inline{display:inline-block}
@@ -448,6 +464,12 @@ table tbody tr:hover{background:var(--row-hover)}
 .hic-minimal{align-items:flex-end;justify-content:flex-end}
 .hic-minimal i:first-child{width:42%;background:#344054;margin-right:auto}
 .hic-minimal i:last-child{width:22%;background:#98a2b3;margin-top:-9px}
+.hic-side{border-left:4px solid #5b4bd6;background:#f2f0fe;align-items:flex-start}
+.hic-side i:first-child{width:46%;background:#344054}
+.hic-side i:last-child{width:28%;margin-left:auto;background:#5b4bd6;margin-top:-9px}
+.hic-boxed{border:1.5px solid #5b4bd6;align-items:flex-start}
+.hic-boxed i:first-child{width:44%;background:#344054}
+.hic-boxed i:last-child{width:26%;margin-left:auto;background:#5b4bd6;margin-top:-9px}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 .seg button{padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font-size:12px;font-weight:700;transition:border-color .15s ease,background .15s ease,color .15s ease}
 .seg button:hover{border-color:var(--brand2)}
@@ -508,6 +530,25 @@ body.mv-dragging, body.mv-dragging *{cursor:grabbing !important}
 .design-stage .doc tr[data-mv].mv-flash>td{box-shadow:inset 0 0 0 2px var(--brand)}
 @keyframes mvFlash{0%,100%{outline-color:var(--brand)}50%{outline-color:transparent}}
 @media(max-width:1050px){.design-grid{grid-template-columns:minmax(0,1fr)}.design-stage{max-height:none}}
+/* Layout & style: page spacing (compact / normal / roomy) — doc padding + section gaps */
+.doc[data-pad="compact"]{padding:30px 34px}
+.doc[data-pad="roomy"]{padding:58px 60px}
+.design-stage .doc[data-pad="compact"]{padding:22px 24px}
+.design-stage .doc[data-pad="roomy"]{padding:46px 44px}
+.doc[data-pad="compact"] .doc-head-divider{margin-bottom:calc(14px * var(--head-scale,1))}
+.doc[data-pad="compact"] .doc-meta{margin-bottom:14px}
+.doc[data-pad="compact"] .terms{margin-top:16px}
+.doc[data-pad="compact"] .doc-foot{margin-top:18px}
+.doc[data-pad="roomy"] .doc-head-divider{margin-bottom:calc(30px * var(--head-scale,1))}
+.doc[data-pad="roomy"] .doc-meta{margin-bottom:28px}
+.doc[data-pad="roomy"] .terms{margin-top:34px}
+.doc[data-pad="roomy"] .doc-foot{margin-top:38px}
+@media(max-width:900px){
+  .doc[data-pad="compact"]{padding:20px 16px}
+  .doc[data-pad="roomy"]{padding:36px 22px}
+  .design-stage .doc[data-pad="compact"]{padding:18px 16px}
+  .design-stage .doc[data-pad="roomy"]{padding:34px 22px}
+}
 @media(max-width:900px){
   .nav{scrollbar-width:none}
   .nav::-webkit-scrollbar{display:none}
@@ -545,10 +586,15 @@ body.mv-dragging, body.mv-dragging *{cursor:grabbing !important}
   .doc-watermark img{animation:none !important;opacity:var(--wm-op,.14) !important}
   .doc table thead{display:table-header-group}
   .doc table tr{break-inside:avoid}
-  .doc[data-frame="line"],.doc[data-frame="double"],.doc[data-frame="rounded"]{padding:11mm 8mm}
+  .doc[data-frame="line"],.doc[data-frame="double"],.doc[data-frame="rounded"],.doc[data-frame="dashed"],.doc[data-frame="topbar"],.doc[data-frame="shadow"]{padding:11mm 8mm}
   .doc[data-frame="line"]{border:1.5px solid var(--brand) !important}
   .doc[data-frame="double"]{border:4px double var(--brand) !important}
   .doc[data-frame="rounded"]{border:2px solid var(--brand) !important;border-radius:16px !important}
+  .doc[data-frame="dashed"]{border:2px dashed var(--brand) !important}
+  .doc[data-frame="topbar"]{border:1px solid var(--line) !important;border-top:6px solid var(--brand) !important}
+  .doc[data-frame="shadow"]{border:1px solid var(--line) !important}
+  .doc[data-pad="compact"]{padding:8mm 5mm}
+  .doc[data-pad="roomy"]{padding:14mm 9mm}
   @page{margin:14mm 12mm}
 }
 @media (prefers-reduced-motion: reduce){
@@ -591,6 +637,9 @@ var DOC_FONTS = [
   {id:"georgia", name:"Georgia (classic serif)", css:"Georgia,'Times New Roman',serif"},
   {id:"times", name:"Times New Roman", css:"'Times New Roman',Times,serif"},
   {id:"arial", name:"Arial (clean)", css:"Arial,Helvetica,sans-serif"},
+  {id:"calibri", name:"Calibri (office)", css:"Calibri,Candara,'Segoe UI',sans-serif"},
+  {id:"cambria", name:"Cambria (book serif)", css:"Cambria,Georgia,'Times New Roman',serif"},
+  {id:"tahoma", name:"Tahoma (compact)", css:"Tahoma,Verdana,Geneva,sans-serif"},
   {id:"trebuchet", name:"Trebuchet MS", css:"'Trebuchet MS',Verdana,sans-serif"},
   {id:"verdana", name:"Verdana (wide)", css:"Verdana,Geneva,sans-serif"},
   {id:"courier", name:"Courier (typewriter)", css:"'Courier New',Courier,monospace"}
@@ -609,14 +658,19 @@ var DESIGN_HEADERS = [
   {id:"classic", name:"Classic", desc:"Logo/name left, title right"},
   {id:"centered", name:"Centered", desc:"Centered logo, name & title"},
   {id:"banner", name:"Banner", desc:"Coloured band header"},
-  {id:"minimal", name:"Minimal", desc:"Thin line, small-caps title"}
+  {id:"minimal", name:"Minimal", desc:"Thin line, small-caps title"},
+  {id:"side", name:"Side bar", desc:"Tinted band with accent side bar"},
+  {id:"boxed", name:"Boxed", desc:"Outlined box around header"}
 ];
 var DESIGN_FRAMES = [
-  {id:"none", name:"No frame"}, {id:"line", name:"Single line"}, {id:"double", name:"Double line"}, {id:"rounded", name:"Rounded"}
+  {id:"none", name:"No frame"}, {id:"line", name:"Single line"}, {id:"double", name:"Double line"}, {id:"rounded", name:"Rounded"},
+  {id:"dashed", name:"Dashed line"}, {id:"topbar", name:"Top accent bar"}, {id:"shadow", name:"Soft shadow"}
 ];
 var DESIGN_TABLES = [
-  {id:"soft", name:"Soft header"}, {id:"accent", name:"Accent header"}, {id:"lines", name:"Lines only"}, {id:"striped", name:"Striped rows"}
+  {id:"soft", name:"Soft header"}, {id:"accent", name:"Accent header"}, {id:"lines", name:"Lines only"}, {id:"striped", name:"Striped rows"},
+  {id:"ink", name:"Dark header"}, {id:"grid", name:"Grid lines"}, {id:"plain", name:"Plain"}
 ];
+var DESIGN_PADS = [{id:"compact", name:"Compact"},{id:"normal", name:"Normal"},{id:"roomy", name:"Roomy"}];
 /* Ready-made templates: ek click mein colour + font + header + frame + table ka poora format.
    Sirf style badalta hai — titles, footer, logo/watermark, custom texts aur moved positions safe rehte hain. */
 var DESIGN_TEMPLATES = [
@@ -637,9 +691,11 @@ var DESIGN_TEMPLATES = [
   {id:"cafe-cream", name:"Cafe Cream", desc:"Coffee-brown accent, Georgia, rounded frame, striped table", preset:"indigo", accent:"#8b5e34", font:"georgia", header:"classic", frame:"rounded", table:"striped"},
   {id:"mono-print", name:"Mono Print", desc:"Graphite, Courier typewriter, classic header, lines", preset:"graphite", accent:"", font:"courier", header:"classic", frame:"none", table:"lines"},
   {id:"violet-festive", name:"Violet Festive", desc:"Violet accent, Trebuchet, banner header, rounded, striped", preset:"indigo", accent:"#7c3aed", font:"trebuchet", header:"banner", frame:"rounded", table:"striped"},
-  {id:"ocean-aqua", name:"Ocean Aqua", desc:"Teal, Trebuchet, minimal header, soft table", preset:"teal", accent:"", font:"trebuchet", header:"minimal", frame:"none", table:"soft"}
+  {id:"ocean-aqua", name:"Ocean Aqua", desc:"Teal, Trebuchet, minimal header, soft table", preset:"teal", accent:"", font:"trebuchet", header:"minimal", frame:"none", table:"soft"},
+  {id:"sidebar-modern", name:"Sidebar Modern", desc:"Navy, Calibri, side-bar header, soft shadow, grid table", preset:"navy", accent:"", font:"calibri", header:"side", frame:"shadow", table:"grid"},
+  {id:"maroon-boxed", name:"Maroon Boxed", desc:"Royal Maroon, Cambria, boxed header, dashed frame, dark table", preset:"royal", accent:"", font:"cambria", header:"boxed", frame:"dashed", table:"ink"}
 ];
-var DEFAULT_DESIGN = { preset:"indigo", accent:"", font:"segoe", header:"classic", frame:"none", table:"soft", headSize:100, headGap:4, logoSize:100, titleEst:"", titleBill:"", footer:"", titleColor:"", footerColor:"", showLogo:true, showWatermark:true, wmOpacity:14, wmSize:62, wmBills:false, texts:[], lines:[], mv:{} };
+var DEFAULT_DESIGN = { preset:"indigo", accent:"", font:"segoe", header:"classic", frame:"none", table:"soft", pad:"normal", headSize:100, headGap:4, logoSize:100, titleEst:"", titleBill:"", footer:"", titleColor:"", footerColor:"", showLogo:true, showWatermark:true, wmOpacity:14, wmSize:62, wmBills:false, texts:[], lines:[], mv:{} };
 var designPreviewKind = "estimate";
 /* Move-text blocks: har key document ke ek visual element par data-mv="key" lagati hai (offsets state.design.mv[key] = {x,y} px).
    Har text line / table bar / row / totals line apna alag block hai — group-wise nahi, individual drag. */
@@ -1681,6 +1737,7 @@ function designOf(){
     header: designOneOf(DESIGN_HEADERS, raw.header, DEFAULT_DESIGN.header),
     frame: designOneOf(DESIGN_FRAMES, raw.frame, DEFAULT_DESIGN.frame),
     table: designOneOf(DESIGN_TABLES, raw.table, DEFAULT_DESIGN.table),
+    pad: designOneOf(DESIGN_PADS, raw.pad, DEFAULT_DESIGN.pad),
     headSize: designClamp(raw.headSize, 70, 130, DEFAULT_DESIGN.headSize),
     headGap: designClamp(raw.headGap, 0, 20, DEFAULT_DESIGN.headGap),
     logoSize: designClamp(raw.logoSize, 40, 250, DEFAULT_DESIGN.logoSize),
@@ -1770,7 +1827,7 @@ function docOpen(kind){
     + ";--g-strong:"+t.gStrong+";--g-soft:"+t.gSoft+";--g-title:"+t.gTitle+";--g-ink:"+t.gInk+";--g-co:"+t.gCo
     + ";font-family:"+docFont(d)+";--wm-op:"+(d.wmOpacity/100)+";--wm-size:"+d.wmSize+"%;--wm-max:"+Math.round(d.wmSize*540/62)+"px;--logo-scale:"+(d.logoSize/100)+";--head-scale:"+(d.headSize/100)+";--head-gap:"+d.headGap+"px"
     + (d.titleColor ? ";--title-col:"+d.titleColor : "") + (d.footerColor ? ";--foot-col:"+d.footerColor : "");
-  return '<div class="doc" id="printDoc" data-doc="'+kind+'" data-head="'+d.header+'" data-frame="'+d.frame+'" data-table="'+d.table+'" style="'+style+'">';
+  return '<div class="doc" id="printDoc" data-doc="'+kind+'" data-head="'+d.header+'" data-frame="'+d.frame+'" data-table="'+d.table+'" style="'+style+'" data-pad="'+d.pad+'">';
 }
 function watermarkHtml(d, kind){
   var show = kind==="estimate" ? d.showWatermark : d.wmBills;
@@ -1786,6 +1843,7 @@ function setDesign(k, v){
   else if(k==="header"){ if(!DESIGN_HEADERS.some(function(f){return f.id===v;})) return; d.header=v; }
   else if(k==="frame"){ if(!DESIGN_FRAMES.some(function(f){return f.id===v;})) return; d.frame=v; }
   else if(k==="table"){ if(!DESIGN_TABLES.some(function(f){return f.id===v;})) return; d.table=v; }
+  else if(k==="pad"){ if(!DESIGN_PADS.some(function(f){return f.id===v;})) return; d.pad=v; }
   else if(k==="showLogo"||k==="showWatermark"||k==="wmBills"){ d[k]=!!v; }
   else if(k==="wmOpacity"){ d.wmOpacity=designClamp(v, 4, 40, d.wmOpacity); }
   else if(k==="wmSize"){ d.wmSize=designClamp(v, 35, 85, d.wmSize); }
@@ -1920,7 +1978,7 @@ function syncDesignControls(){
       var on = false;
       if(k==="template") on = designTemplateOnId(v, d);
       else if(k==="preset") on = (d.preset===v && !d.accent);
-      else if(k==="header"||k==="frame"||k==="table"||k==="font") on = (d[k]===v);
+      else if(k==="header"||k==="frame"||k==="table"||k==="font"||k==="pad") on = (d[k]===v);
       if(on) el.classList.add("on"); else el.classList.remove("on");
       if(k!=="font" && el.setAttribute) el.setAttribute("aria-pressed", on ? "true" : "false");
     }
@@ -2211,7 +2269,7 @@ function deleteDesignLine(id){
 }
 function viewDesign(){
   var d = designOf(), t = designTheme(d);
-  var s = '<div class="page-head"><div><h1>🎨 Design Studio</h1><p class="sub">Ready-made template chuno, colour / font / layout / header size / logo size fine-tune karo, nayi divider lines aur custom text add karo aur kisi bhi item ko drag karke move karo — sab live preview aur sabhi documents (estimate, GST invoice, simple bill) par turant lagta hai. Changes auto-save hote hain.</p></div>'
+  var s = '<div class="page-head"><div><h1>🎨 Design Studio</h1><p class="sub">Ready-made template chuno, colour / font / naye header, frame, table styles / page spacing / header size / logo size fine-tune karo, nayi divider lines aur custom text add karo aur kisi bhi item ko drag karke move karo — sab live preview aur sabhi documents (estimate, GST invoice, simple bill) par turant lagta hai. Changes auto-save hote hain.</p></div>'
         + '<div class="row-actions"><a class="btn secondary" href="#/estimates">▤ Estimates</a><a class="btn secondary" href="#/bills">₹ Bills</a><button type="button" class="btn secondary" id="ds-moveBtn" onclick="jumpToMove()" title="Preview mein koi bhi item drag karke move karo">↔ Move items</button><button type="button" class="btn secondary" onclick="resetDesign()">↺ Reset to default</button><button type="button" class="btn primary" onclick="saveDesignNow()">💾 Save</button></div></div>';
   s += '<div class="design-grid"><div class="design-panel">';
   // 0 — ready-made templates (choose full format in one click)
@@ -2245,7 +2303,10 @@ function viewDesign(){
      + DESIGN_FRAMES.map(function(x){ var on = d.frame===x.id; return '<button type="button" class="'+(on?'on':'')+'" data-k="frame" data-v="'+x.id+'" aria-pressed="'+on+'" onclick="pickDesign(this)">'+esc(x.name)+'</button>'; }).join('')
      + '</div><span class="ds-label">Items table style</span><div class="seg">'
      + DESIGN_TABLES.map(function(x){ var on = d.table===x.id; return '<button type="button" class="'+(on?'on':'')+'" data-k="table" data-v="'+x.id+'" aria-pressed="'+on+'" onclick="pickDesign(this)">'+esc(x.name)+'</button>'; }).join('')
-     + '</div></div>';
+     + '</div><span class="ds-label">Page spacing</span><div class="seg">'
+     + DESIGN_PADS.map(function(x){ var on = d.pad===x.id; return '<button type="button" class="'+(on?'on':'')+'" data-k="pad" data-v="'+x.id+'" aria-pressed="'+on+'" onclick="pickDesign(this)">'+esc(x.name)+'</button>'; }).join('')
+     + '</div>'
+     + '<p class="ds-note"><b>Header</b> (6 styles), <b>font</b> (10), <b>frame</b> (7), <b>table</b> (7) aur <b>Page spacing</b> (Compact / Normal / Roomy — page margin + sections ka fasla) — sab estimate, simple bill aur GST invoice par ek saath lagte hain.</p></div>';
   // 2b — header size & line spacing (logo, name, address/contact lines, title; estimate + simple bill + GST)
   s += '<div class="card"><h2>📏 Header size &amp; spacing</h2>'
      + '<label class="slider-row"><span>Header size</span><input type="range" min="70" max="130" step="5" id="ds-headSize" data-k="headSize" value="'+d.headSize+'" oninput="slideDesign(this)"><output id="ds-headSizeVal">'+d.headSize+'%</output></label>'
