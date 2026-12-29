@@ -773,7 +773,7 @@ function inclusiveDays(start,end){
 }
 function seed(){
   var b = {
-    business:{ name:"Sunrise Event Services", owner:"Amit Sharma", phone:"+91 98765 43210", email:"hello@sunriseevents.in",
+    business:{ name:"Sunrise Event Services", branch:"", owner:"Amit Sharma", phone:"+91 98765 43210", email:"hello@sunriseevents.in",
                address:"12, MG Road, Pune 411001", logo:"", gstin:"", state:"Maharashtra", stateCode:"27", defaultInvoiceFormat:"gst",
                bankHolder:"", bankName:"", bankAccount:"", bankIfsc:"", bankBranch:"", terms:"1. Estimate is valid until the valid-through date shown above.\n2. Booking confirmed on acceptance; advance payment adjusts against the final bill.\n3. Charges assume items are returned undamaged. Damage/replacement will be billed separately.\n4. Transport & setup charged as quoted in the estimate." },
     catalog:[
@@ -2415,6 +2415,7 @@ function docTotalsHtml(sub,disc,total,label,dz){
 function businessBlock(dz){
   var b = state.business;
   return '<div class="bname"'+mvStyle(dz,"bizName")+'>'+esc(b.name||"")+'</div>'
+       + ((b.branch||"").trim()?'<p class="bbranch">Branch: '+esc(b.branch.trim())+'</p>':"")
        + '<p'+mvStyle(dz,"bizAddr")+'>'+esc(b.address||"")+'</p>'
        + (b.phone?'<p'+mvStyle(dz,"bizPhone")+'>'+esc(b.phone)+'</p>':"")
        + (b.email?'<p'+mvStyle(dz,"bizEmail")+'>'+esc(b.email)+'</p>':"");
@@ -2701,6 +2702,7 @@ function gstBillDocHtml(bill, received, balance, status){
     + ((dz.showLogo && b.logo)?'<div class="gst-logo"'+mvStyle(dz,"gstLogo")+'><img src="'+b.logo+'" alt="" draggable="false"></div>':"")
     + '<div class="gst-title"'+mvStyle(dz,"gstTitle")+'>GST INVOICE</div>'
     + '<div class="gst-co"'+mvStyle(dz,"gstCo")+'>'+esc(b.name||"")+'</div>'
+    + ((b.branch||"").trim()?'<div class="gst-sub gst-branch">Branch: '+esc(b.branch.trim())+'</div>':"")
     + (b.address?'<div class="gst-sub"'+mvStyle(dz,"gstCoAddr")+'>'+esc(b.address)+'</div>':"")
     + (sellerState?'<div class="gst-sub"'+mvStyle(dz,"gstCoState")+'>State Name: '+esc(sellerState)+(b.stateCode?'&nbsp; Code: '+esc(b.stateCode):"")+'</div>':"")
     + '<div class="gst-contact">'
@@ -2717,7 +2719,7 @@ function gstBillDocHtml(bill, received, balance, status){
     + (bill.customerPhone?'<p'+mvStyle(dz,"gstBuyerPhone")+'>Contact: '+esc(bill.customerPhone)+'</p>':"")
     + '<p'+mvStyle(dz,"gstBuyerPos")+'>Place of Supply: '+esc(buyerState||sellerState||"—")+'</p></div>'
     + '<div class="gst-sec" style="text-align:right"><p'+mvStyle(dz,"gstInvNo")+'>Invoice No.:&nbsp; <b>'+esc(bill.number)+'</b></p><p'+mvStyle(dz,"gstInvDate")+'>Dated:&nbsp; '+fmtGstDate(bill.issueDate)+'</p><p'+mvStyle(dz,"gstInvTerms")+'>Mode/Terms of Payment: '+esc(bill.paymentTerms||(balance<=0?"Paid":(received>0?"Part Payment":"Credit")))+'</p><p'+mvStyle(dz,"gstInvSource")+'>Source Estimate: '+esc(bill.estimateNumber)+' Ver. '+bill.version+'</p></div></div>'
-    + '<div class="gst-cols" style="margin-top:12px"><div class="gst-sec"><h4'+mvStyle(dz,"gstDispatchLabel")+'>Dispatch From</h4><p'+mvStyle(dz,"gstDispatchName")+'><b>'+esc(b.name||"")+'</b></p>'+(b.address?'<p'+mvStyle(dz,"gstDispatchAddr")+'>'+esc(b.address)+'</p>':"")+'</div>'
+    + '<div class="gst-cols" style="margin-top:12px"><div class="gst-sec"><h4'+mvStyle(dz,"gstDispatchLabel")+'>Dispatch From</h4><p'+mvStyle(dz,"gstDispatchName")+'><b>'+esc(b.name||"")+'</b></p>'+((b.branch||"").trim()?'<p class="gst-branch">Branch: '+esc(b.branch.trim())+'</p>':"")+(b.address?'<p'+mvStyle(dz,"gstDispatchAddr")+'>'+esc(b.address)+'</p>':"")+'</div>'
     + '<div class="gst-sec" style="text-align:right"><p'+mvStyle(dz,"gstPlaceLine")+'>Place:&nbsp; '+esc(sellerState||"—")+'</p><p'+mvStyle(dz,"gstStateLine")+'>State:&nbsp; '+esc(sellerState||"—")+'</p></div></div>'
     + '<div class="gst-meta"><div>'
     + '<p'+mvStyle(dz,"gstMetaOrdNo")+'>Buyer\'s Order No.:</p><p'+mvStyle(dz,"gstMetaOrdDate")+'>Dated:</p><p'+mvStyle(dz,"gstMetaDelNote")+'>Delivery Note:</p><p'+mvStyle(dz,"gstMetaDelDate")+'>Delivery Note Date:</p><p'+mvStyle(dz,"gstMetaDelTerms")+'>Terms of Delivery:</p></div>'
@@ -3236,6 +3238,7 @@ function viewSettings(){
   var s = '<div class="page-head"><div><h1>Business Profile</h1><p class="sub">These details appear on every estimate and bill PDF. Single business, single owner login (this browser).</p></div></div>';
   s += '<div class="card"><h2>Business &amp; contact</h2><div class="grid2">'
      + '<div class="field" id="f-bizName"><label>Business name *</label><input id="biz-name" value="'+esc(b.name||"")+'">'+editorErr("bizName","Business name is required.")+'</div>'
+     + '<div class="field"><label>Branch name <span class="hint">(optional — estimate/bill par business ke neeche dikhega)</span></label><input id="biz-branch" value="'+esc(b.branch||"")+'" placeholder="e.g. Patna / MG Road"></div>'
      + '<div class="field"><label>Owner name</label><input id="biz-owner" value="'+esc(b.owner||"")+'"></div>'
      + '<div class="field"><label>Phone</label><input id="biz-phone" value="'+esc(b.phone||"")+'"></div>'
      + '<div class="field"><label>Email</label><input id="biz-email" value="'+esc(b.email||"")+'"></div>'
@@ -3260,6 +3263,8 @@ function saveBusiness(){
   if(!name){ setInvalid("bizName", true); return; }
   setInvalid("bizName", false);
   state.business.name = name;
+  var brEl = document.getElementById("biz-branch");
+  state.business.branch = brEl ? brEl.value.trim() : "";
   state.business.owner = document.getElementById("biz-owner").value.trim();
   state.business.phone = document.getElementById("biz-phone").value.trim();
   state.business.email = document.getElementById("biz-email").value.trim();
