@@ -237,7 +237,7 @@ tr:last-child td{border-bottom:none}
 .doc-head p{margin:0 0 var(--head-gap,4px);font-size:calc(15px * var(--head-scale,1));line-height:1.35}
 .doc-head>div:first-child>:last-child{margin-bottom:0}
 .doc-head img{display:block;max-height:calc(56px * var(--head-scale,1));max-width:calc(180px * var(--head-scale,1));object-fit:contain;margin:0 0 calc(var(--head-gap,4px) + 4px)}
-.doc-type{font-size:calc(26px * var(--head-scale,1));font-weight:800;color:var(--brand);text-align:right;letter-spacing:.02em;line-height:1.2}
+.doc-type{font-size:calc(26px * var(--head-scale,1));font-weight:800;color:var(--title-col,var(--brand));text-align:right;letter-spacing:.02em;line-height:1.2}
 .doc-meta{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:22px;font-size:14px}
 .doc-meta h4{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
 .doc-meta p{margin:2px 0}
@@ -260,7 +260,7 @@ tr:last-child td{border-bottom:none}
 .doc .totals-doc .line{display:flex;justify-content:space-between;padding:6px 0}
 .doc .totals-doc .grand{border-top:2px solid var(--ink);font-weight:800;font-size:18px}
 .doc .terms{margin-top:26px;font-size:13px;color:#374151;white-space:pre-line;background:#f8f9fc;border:1px solid var(--line);border-radius:10px;padding:14px 16px}
-.doc-foot{margin-top:30px;display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.doc-foot{margin-top:30px;display:flex;justify-content:space-between;font-size:13px;color:var(--foot-col,var(--muted))}
 /* Custom text lines (Design Studio → Custom text): estimate/bill/GST dono mein extra lines */
 .doc-ct{margin:12px 0;font-size:13.5px;line-height:1.5;color:#1f2937;white-space:normal;overflow-wrap:anywhere}
 .doc-ct.doc-ct-center{text-align:center}
@@ -317,7 +317,7 @@ tr:last-child td{border-bottom:none}
 /* GST tax invoice (Tally-style bill document) */
 .gst{font-size:13px;color:#111}
 @media screen{.gst{overflow-x:auto;overflow-y:hidden}} /* narrow screen par invoice table scroll ho, clip na ho */
-.gst-title{text-align:center;letter-spacing:.16em;font-weight:700;font-size:calc(12px * var(--head-scale,1));color:var(--g-title,#222)}
+.gst-title{text-align:center;letter-spacing:.16em;font-weight:700;font-size:calc(12px * var(--head-scale,1));color:var(--title-col,var(--g-title,#222))}
 .gst-co{text-align:center;font-size:calc(25px * var(--head-scale,1));font-weight:800;margin:3px 0 2px;color:var(--g-co,#111)}
 .gst-sub{text-align:center;font-size:calc(13px * var(--head-scale,1));margin:calc(var(--head-gap,4px) * .5) 0}
 .gst-contact{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;border-top:1px solid var(--g-strong,#444);border-bottom:1px solid var(--g-strong,#444);padding:6px 2px;margin:calc(var(--head-gap,4px) * 2) 0 calc(var(--head-gap,4px) * 2.5);font-size:calc(12.5px * var(--head-scale,1))}
@@ -334,7 +334,7 @@ tr:last-child td{border-bottom:none}
 .gst-totrow td{border-top:1px solid var(--g-soft,#999);font-weight:700;color:var(--g-co,#111)}
 .gst-words{font-size:12.5px;margin-top:6px}
 .gst-words b{font-weight:700}
-.gst-sign{display:flex;justify-content:space-between;gap:28px;margin-top:34px;font-size:12.5px;flex-wrap:wrap}
+.gst-sign{display:flex;justify-content:space-between;gap:28px;margin-top:34px;font-size:12.5px;flex-wrap:wrap;color:var(--foot-col,#111)}
 .gst-bank{font-size:12.5px}
 .gst-bank p{margin:1.5px 0}
 .gst hr{border:none;border-top:1px solid var(--g-soft,#999);margin:12px 0}
@@ -420,9 +420,10 @@ table tbody tr:hover{background:var(--row-hover)}
 .preset i{width:16px;height:16px;border-radius:50%;flex:0 0 16px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
 .preset:hover{border-color:var(--brand2);transform:translateY(-1px)}
 .preset.on{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand-soft);background:var(--brand-soft)}
-.accent-row{display:flex;align-items:center;gap:8px;margin-top:11px;flex-wrap:wrap;font-size:12.5px;font-weight:700;color:var(--muted)}
-.accent-row input[type=color]{width:38px;height:30px;padding:2px;border:1px solid var(--line);border-radius:8px;background:var(--input-bg);cursor:pointer}
-.accent-row code{font-size:12px;color:var(--ink);background:var(--chip-bg);padding:2px 7px;border-radius:6px;font-weight:700}
+.accent-row,.tf-color-row{display:flex;align-items:center;gap:8px;margin-top:11px;flex-wrap:wrap;font-size:12.5px;font-weight:700;color:var(--muted)}
+.accent-row input[type=color],.tf-color-row input[type=color]{width:38px;height:30px;padding:2px;border:1px solid var(--line);border-radius:8px;background:var(--input-bg);cursor:pointer}
+.accent-row code,.tf-color-row code{font-size:12px;color:var(--ink);background:var(--chip-bg);padding:2px 7px;border-radius:6px;font-weight:700}
+.tf-color-row .btn.small{padding:5px 9px;font-size:11.5px}
 .opt-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .opt-card{display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font-size:12px;font-weight:700;text-align:left;transition:border-color .15s ease,box-shadow .15s ease,transform .1s ease}
 .opt-card:hover{border-color:var(--brand2);transform:translateY(-1px)}
@@ -632,7 +633,7 @@ var DESIGN_TEMPLATES = [
   {id:"violet-festive", name:"Violet Festive", desc:"Violet accent, Trebuchet, banner header, rounded, striped", preset:"indigo", accent:"#7c3aed", font:"trebuchet", header:"banner", frame:"rounded", table:"striped"},
   {id:"ocean-aqua", name:"Ocean Aqua", desc:"Teal, Trebuchet, minimal header, soft table", preset:"teal", accent:"", font:"trebuchet", header:"minimal", frame:"none", table:"soft"}
 ];
-var DEFAULT_DESIGN = { preset:"indigo", accent:"", font:"segoe", header:"classic", frame:"none", table:"soft", headSize:100, headGap:4, titleEst:"", titleBill:"", footer:"", showLogo:true, showWatermark:true, wmOpacity:14, wmSize:62, wmBills:false, texts:[], mv:{} };
+var DEFAULT_DESIGN = { preset:"indigo", accent:"", font:"segoe", header:"classic", frame:"none", table:"soft", headSize:100, headGap:4, titleEst:"", titleBill:"", footer:"", titleColor:"", footerColor:"", showLogo:true, showWatermark:true, wmOpacity:14, wmSize:62, wmBills:false, texts:[], mv:{} };
 var designPreviewKind = "estimate";
 /* Move-text blocks: har key document ke ek visual element par data-mv="key" lagati hai (offsets state.design.mv[key] = {x,y} px).
    Har text line / table bar / row / totals line apna alag block hai — group-wise nahi, individual drag. */
@@ -1639,6 +1640,8 @@ function designOf(){
     titleEst: String(raw.titleEst==null?"":raw.titleEst).slice(0,60),
     titleBill: String(raw.titleBill==null?"":raw.titleBill).slice(0,60),
     footer: String(raw.footer==null?"":raw.footer).slice(0,120),
+    titleColor: designHex(raw.titleColor),
+    footerColor: designHex(raw.footerColor),
     showLogo: raw.showLogo!==false,
     showWatermark: raw.showWatermark!==false,
     wmOpacity: designClamp(raw.wmOpacity, 4, 40, DEFAULT_DESIGN.wmOpacity),
@@ -1717,7 +1720,8 @@ function docOpen(kind){
   var d = designOf(), t = designTheme(d);
   var style = "--brand:"+t.accent+";--brand2:"+t.accent2+";--brand-soft:"+t.soft+";--ink:"+t.ink+";--muted:"+t.muted+";--line:"+t.line+";--line-soft:"+t.lineSoft+";--th-bg:"+t.th
     + ";--g-strong:"+t.gStrong+";--g-soft:"+t.gSoft+";--g-title:"+t.gTitle+";--g-ink:"+t.gInk+";--g-co:"+t.gCo
-    + ";font-family:"+docFont(d)+";--wm-op:"+(d.wmOpacity/100)+";--wm-size:"+d.wmSize+"%;--wm-max:"+Math.round(d.wmSize*540/62)+"px;--head-scale:"+(d.headSize/100)+";--head-gap:"+d.headGap+"px";
+    + ";font-family:"+docFont(d)+";--wm-op:"+(d.wmOpacity/100)+";--wm-size:"+d.wmSize+"%;--wm-max:"+Math.round(d.wmSize*540/62)+"px;--head-scale:"+(d.headSize/100)+";--head-gap:"+d.headGap+"px"
+    + (d.titleColor ? ";--title-col:"+d.titleColor : "") + (d.footerColor ? ";--foot-col:"+d.footerColor : "");
   return '<div class="doc" id="printDoc" data-doc="'+kind+'" data-head="'+d.header+'" data-frame="'+d.frame+'" data-table="'+d.table+'" style="'+style+'">';
 }
 function watermarkHtml(d, kind){
@@ -1741,6 +1745,7 @@ function setDesign(k, v){
   else if(k==="headGap"){ d.headGap=designClamp(v, 0, 20, d.headGap); }
   else if(k==="titleEst"||k==="titleBill"){ d[k]=String(v==null?"" : v).slice(0,60); }
   else if(k==="footer"){ d.footer=String(v==null?"":v).slice(0,120); }
+  else if(k==="titleColor"||k==="footerColor"){ var col = v ? designHex(v) : ""; if(v && !col) return; d[k] = col; }
   else if(k==="mv"){
     var key = v && v.key; if(!mvKeyValid(key)) return;
     var nx = mvClamp(v.x), ny = mvClamp(v.y), nm = designMv(d.mv);
@@ -1840,10 +1845,14 @@ function toggleDesign(el){ if(!el || !el.getAttribute) return; setDesign(el.getA
 function slideDesign(el){ if(!el || !el.getAttribute) return; setDesign(el.getAttribute("data-k"), el.value); }
 function textDesign(el){ if(!el || !el.getAttribute) return; setDesign(el.getAttribute("data-k"), el.value); }
 function resetDesign(){
-  if(!confirm("Design ko default par reset karna hai? (Estimate / bill / catalog / customer data safe rahega; design, template, custom texts, header size aur item positions default ho jayenge)")) return;
+  if(!confirm("Design ko default par reset karna hai? (Estimate / bill / catalog / customer data safe rahega; design, template, custom texts, header size, title/footer colours aur item positions default ho jayenge)")) return;
   designTextDraft = null;
   state.design = JSON.parse(JSON.stringify(DEFAULT_DESIGN)); save();
   render(); toast("Design default par reset ho gaya ✓");
+}
+function clearDesignColor(k){ // title / footer text colour wapas theme default par
+  if(k!=="titleColor" && k!=="footerColor") return;
+  setDesign(k, "");
 }
 function saveDesignNow(){ // Design Studio ka explicit Save button (changes har waqt auto-save hote hain; ye confirm + normalize karta hai)
   state.design = designOf(); save(); syncDesignControls();
@@ -1869,6 +1878,13 @@ function syncDesignControls(){
   }
   var acc = document.getElementById("ds-accent"); if(acc && acc.value!==t.accent) acc.value = t.accent;
   var hex = document.getElementById("ds-accentHex"); if(hex) hex.textContent = t.accent.toUpperCase() + (d.accent ? " (custom)" : "");
+  var tc = d.titleColor || t.accent, fc = d.footerColor || t.muted;
+  var tci = document.getElementById("ds-titleColor"); if(tci && tci.value!==tc) tci.value = tc;
+  var fci = document.getElementById("ds-footerColor"); if(fci && fci.value!==fc) fci.value = fc;
+  var tch = document.getElementById("ds-titleColorHex"); if(tch) tch.textContent = d.titleColor ? d.titleColor.toUpperCase() : "Default";
+  var fch = document.getElementById("ds-footerColorHex"); if(fch) fch.textContent = d.footerColor ? d.footerColor.toUpperCase() : "Default";
+  var tcb = document.getElementById("ds-titleColorClear"); if(tcb) tcb.disabled = !d.titleColor;
+  var fcb = document.getElementById("ds-footerColorClear"); if(fcb) fcb.disabled = !d.footerColor;
   var op = document.getElementById("ds-wmOpacity"); if(op && String(op.value)!==String(d.wmOpacity)) op.value = d.wmOpacity;
   var sz = document.getElementById("ds-wmSize"); if(sz && String(sz.value)!==String(d.wmSize)) sz.value = d.wmSize;
   var o1 = document.getElementById("ds-wmOpVal"); if(o1) o1.textContent = d.wmOpacity + "%";
@@ -2070,7 +2086,10 @@ function viewDesign(){
   s += '<div class="card"><h2>✏️ Titles &amp; footer</h2>'
      + '<div class="field"><label for="ds-titleEst">Estimate title</label><input id="ds-titleEst" data-k="titleEst" value="'+esc(d.titleEst)+'" placeholder="Estimate" maxlength="60" oninput="textDesign(this)"><span class="hint">Jaise: Estimate, Quotation, Proposal</span></div>'
      + '<div class="field"><label for="ds-titleBill">Simple bill title</label><input id="ds-titleBill" data-k="titleBill" value="'+esc(d.titleBill)+'" placeholder="Bill" maxlength="60" oninput="textDesign(this)"><span class="hint">Jaise: Bill, Invoice, Receipt (GST invoice ka heading fixed rehta hai)</span></div>'
-     + '<div class="field" style="margin-bottom:0"><label for="ds-footer">Footer note</label><input id="ds-footer" data-k="footer" value="'+esc(d.footer)+'" placeholder="Thank you for your business!" maxlength="120" oninput="textDesign(this)"><span class="hint">Khali chhodne par default "Thank you for your business!" aayega.</span></div></div>';
+     + '<div class="field" style="margin-bottom:0"><label for="ds-footer">Footer note</label><input id="ds-footer" data-k="footer" value="'+esc(d.footer)+'" placeholder="Thank you for your business!" maxlength="120" oninput="textDesign(this)"><span class="hint">Khali chhodne par default "Thank you for your business!" aayega.</span></div>'
+     + '<div class="tf-color-row"><label for="ds-titleColor">Title colour</label><input type="color" id="ds-titleColor" data-k="titleColor" value="'+(d.titleColor||t.accent)+'" oninput="slideDesign(this)"><button type="button" class="btn secondary small" id="ds-titleColorClear" onclick="clearDesignColor(\'titleColor\')"'+(d.titleColor?'':' disabled')+'>↺ Default</button><code id="ds-titleColorHex">'+(d.titleColor?d.titleColor.toUpperCase():'Default')+'</code></div>'
+     + '<div class="tf-color-row"><label for="ds-footerColor">Footer colour</label><input type="color" id="ds-footerColor" data-k="footerColor" value="'+(d.footerColor||t.muted)+'" oninput="slideDesign(this)"><button type="button" class="btn secondary small" id="ds-footerColorClear" onclick="clearDesignColor(\'footerColor\')"'+(d.footerColor?'':' disabled')+'>↺ Default</button><code id="ds-footerColorHex">'+(d.footerColor?d.footerColor.toUpperCase():'Default')+'</code></div>'
+     + '<p class="ds-note"><b>Title colour</b> estimate / simple bill ke title aur GST invoice ke "GST INVOICE" heading par lagta hai; <b>Footer colour</b> neeche ki footer lines par (GST invoice ki signatory/footer row sameth). <b>↺ Default</b> se theme ka original colour wapas. Banner header me title white rehta hai.</p></div>';
   // 3b — custom text lines (extra text anywhere in the format)
   s += designTextsCardHtml(d);
   // 4 — move items (drag & drop in live preview; har visual item alag)
@@ -2543,7 +2562,7 @@ function gstBillDocHtml(bill, received, balance, status){
   s += '<div class="gst-cols" style="margin-top:18px"><div class="gst-sec" style="max-width:55%"><h4'+mvStyle(dz,"gstDeclLabel")+'>Declaration</h4><p'+mvStyle(dz,"gstDeclText")+'>We declare that this invoice shows the actual price of the goods described and that all particulars are true and correct.</p>'
      + (bill.notes?'<p'+mvStyle(dz,"gstDeclNotes","white-space:pre-line;margin-top:8px")+'>'+esc(bill.notes)+'</p>':"") + '</div>'
      + '<div class="gst-sec" style="text-align:right"><p'+mvStyle(dz,"gstSignFor")+'>for '+esc(b.name||"")+'</p><p'+mvStyle(dz,"gstSignAuth","margin-top:44px")+'>Authorised Signatory</p></div></div>'
-     + '<div class="gst-sign"><span'+mvStyle(dz,"gstFootSeal")+'>Customer\'s Seal and Signature</span><span'+mvStyle(dz,"gstFootCg","color:#555")+'>This is a Computer Generated Invoice</span><span'+mvStyle(dz,"gstFootRef")+'>'+esc(bill.number)+' · '+esc(bill.estimateNumber)+' Ver. '+bill.version+'</span></div>'
+     + '<div class="gst-sign"><span'+mvStyle(dz,"gstFootSeal")+'>Customer\'s Seal and Signature</span><span'+mvStyle(dz,"gstFootCg","color:var(--foot-col,#555)")+'>This is a Computer Generated Invoice</span><span'+mvStyle(dz,"gstFootRef")+'>'+esc(bill.number)+' · '+esc(bill.estimateNumber)+' Ver. '+bill.version+'</span></div>'
      + customTextsHtml(dz, "gst", "bottom")
      + '</div></div>';
   return s;
