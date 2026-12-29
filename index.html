@@ -315,6 +315,26 @@ tr:last-child td{border-bottom:none}
 .doc[data-frame="dashed"]{border:2px dashed var(--brand)}
 .doc[data-frame="topbar"]{border:1px solid var(--line);border-top:6px solid var(--brand)}
 .doc[data-frame="shadow"]{border:1px solid var(--line);box-shadow:0 14px 36px rgba(16,24,60,.16)}
+/* Signature logo + Instagram QR (Design Studio): estimate/simple bill ke footer ke upar, GST me signatory + declaration ke andar */
+.doc-signrow{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-top:28px;flex-wrap:wrap}
+.doc-qrbox{display:flex;align-items:center;gap:10px}
+.ig-qr{display:block;flex:none;background:#fff;border-radius:4px}
+.qr-cap{font-size:12px;line-height:1.4;color:var(--muted);overflow-wrap:anywhere}
+.qr-cap b{color:var(--ink);font-size:12.5px}
+.doc-signbox{text-align:center;margin-left:auto}
+.doc-signbox .sign-for{font-size:12px;color:var(--muted);margin-bottom:2px}
+.doc-signbox .sign-img{display:block;margin:0 auto;max-width:210px;max-height:140px;object-fit:contain}
+.doc-signbox .sign-cap{font-size:12px;color:var(--ink);border-top:1px solid var(--line);padding-top:3px;margin-top:3px;min-width:150px}
+.gst-sign-img{text-align:right;margin:2px 0 0}
+.gst-sign-img .sign-img{display:inline-block;max-width:190px;max-height:120px;object-fit:contain}
+.gst-qrbox{display:flex;align-items:center;gap:10px;margin-top:10px}
+.doc[data-pad="compact"] .doc-signrow{margin-top:16px}
+.doc[data-pad="roomy"] .doc-signrow{margin-top:36px}
+.sig-upload{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap}
+.sig-prev{flex:1;min-width:130px;max-width:180px;border:1px dashed var(--line);border-radius:8px;background:#f8f9fc;padding:6px 8px;text-align:center}
+.sig-prev img{max-width:100%;max-height:54px;object-fit:contain;display:inline-block}
+.sig-empty{flex:1;min-width:130px;border:1px dashed var(--line);border-radius:8px;padding:12px 10px;font-size:12px;color:var(--muted);text-align:center}
+.ds-sep{height:1px;background:var(--line);margin:12px 0}
 /* Move text: har block apni --mvx/--mvy offset se shift hota hai (Design Studio drag; state.design.mv) */
 [data-mv]{transform:translate(var(--mvx,0px),var(--mvy,0px))}
 .mv-inline{display:inline-block}
@@ -595,6 +615,8 @@ body.mv-dragging, body.mv-dragging *{cursor:grabbing !important}
   .doc[data-frame="shadow"]{border:1px solid var(--line) !important}
   .doc[data-pad="compact"]{padding:8mm 5mm}
   .doc[data-pad="roomy"]{padding:14mm 9mm}
+  .doc-signrow,.doc-signbox,.doc-qrbox,.gst-qrbox,.gst-sign-img{break-inside:avoid}
+  .doc-signbox .sign-img,.gst-sign-img .sign-img,.ig-qr{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   @page{margin:14mm 12mm}
 }
 @media (prefers-reduced-motion: reduce){
@@ -695,7 +717,7 @@ var DESIGN_TEMPLATES = [
   {id:"sidebar-modern", name:"Sidebar Modern", desc:"Navy, Calibri, side-bar header, soft shadow, grid table", preset:"navy", accent:"", font:"calibri", header:"side", frame:"shadow", table:"grid"},
   {id:"maroon-boxed", name:"Maroon Boxed", desc:"Royal Maroon, Cambria, boxed header, dashed frame, dark table", preset:"royal", accent:"", font:"cambria", header:"boxed", frame:"dashed", table:"ink"}
 ];
-var DEFAULT_DESIGN = { preset:"indigo", accent:"", font:"segoe", header:"classic", frame:"none", table:"soft", pad:"normal", headSize:100, headGap:4, logoSize:100, titleEst:"", titleBill:"", footer:"", titleColor:"", footerColor:"", showLogo:true, showWatermark:true, wmOpacity:14, wmSize:62, wmBills:false, texts:[], lines:[], mv:{} };
+var DEFAULT_DESIGN = { preset:"indigo", accent:"", font:"segoe", header:"classic", frame:"none", table:"soft", pad:"normal", headSize:100, headGap:4, logoSize:100, titleEst:"", titleBill:"", footer:"", titleColor:"", footerColor:"", showLogo:true, showWatermark:true, wmOpacity:14, wmSize:62, wmBills:false, texts:[], lines:[], sign:"", sigSize:100, showSign:true, insta:"", showQr:true, qrSize:100, mv:{} };
 var designPreviewKind = "estimate";
 /* Move-text blocks: har key document ke ek visual element par data-mv="key" lagati hai (offsets state.design.mv[key] = {x,y} px).
    Har text line / table bar / row / totals line apna alag block hai — group-wise nahi, individual drag. */
@@ -1625,6 +1647,11 @@ function saveEstimate(goPreview){
 
 /* ============================== Design Studio helpers ============================== */
 function designHex(v){ return /^#[0-9a-fA-F]{6}$/.test(String(v||"")) ? String(v).toLowerCase() : ""; }
+function designImg(v){ // signature image: sirf image data URL, bahut badi file nahi
+  var s = typeof v==="string" ? v : "";
+  if(!/^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+\/=\s]+$/i.test(s)) return "";
+  return s.length > 900000 ? "" : s;
+}
 function designOneOf(list, v, fallback){ return list.some(function(x){ return x.id===v; }) ? v : fallback; }
 function designClamp(v, lo, hi, fallback){ var n = parseFloat(v); if(!isFinite(n)) n = fallback; return Math.max(lo, Math.min(hi, Math.round(n))); }
 function mvClamp(v){ var n = parseFloat(v); if(!isFinite(n) || Math.abs(n)<0.5) return 0; return Math.max(-MV_LIMIT, Math.min(MV_LIMIT, Math.round(n))); }
@@ -1753,6 +1780,12 @@ function designOf(){
     wmBills: raw.wmBills===true,
     texts: designTexts(raw.texts),
     lines: designLines(raw.lines),
+    sign: designImg(raw.sign),
+    sigSize: designClamp(raw.sigSize, 40, 200, DEFAULT_DESIGN.sigSize),
+    showSign: raw.showSign!==false,
+    insta: String(raw.insta==null?"":raw.insta).trim().slice(0,120),
+    showQr: raw.showQr!==false,
+    qrSize: designClamp(raw.qrSize, 60, 160, DEFAULT_DESIGN.qrSize),
     mv: designMv(raw.mv)
   };
 }
@@ -1834,6 +1867,337 @@ function watermarkHtml(d, kind){
   if(!show) return "";
   return '<div class="doc-watermark" aria-hidden="true"><img src="'+WATERMARK_LOGO+'" alt="" draggable="false"></div>';
 }
+/* ============================== Signature logo + Instagram QR (Design Studio) ============================== */
+function instaUrl(v){
+  var s = String(v==null?"":v).trim();
+  if(!s) return "";
+  s = s.replace(/^@+/, "");
+  if(/^https?:\/\//i.test(s)) return s;
+  if(/^(www\.)?instagram\.com\//i.test(s)) return "https://" + s.replace(/^www\./i, "");
+  return "https://instagram.com/" + s.replace(/^@+/, "").replace(/\s+/g, "");
+}
+function instaLabel(v){
+  var s = String(v==null?"":v).trim();
+  if(!s) return "";
+  if(/^https?:\/\//i.test(s) || /^(www\.)?instagram\.com\//i.test(s)){
+    var m = s.replace(/^https?:\/\//i, "").replace(/^www\./i, "").replace(/^instagram\.com\//i, "").replace(/[?#].*$/, "").replace(/\/+$/, "");
+    return m ? "@" + m : "";
+  }
+  return s.charAt(0)==="@" ? s : "@" + s;
+}
+/* QR Code (Model 2, byte mode, ECC level M, versions 1-10) — pure JS, offline, no external library.
+   Instagram profile link chhota hota hai (<= ~150 chars) isliye version 10 tak kaafi hai. */
+var QR_ECC_M = [null,
+  {blocks:[[1,16,10]], rem:0}, {blocks:[[1,28,16]], rem:7}, {blocks:[[1,44,26]], rem:7}, {blocks:[[2,32,18]], rem:7}, {blocks:[[2,43,24]], rem:7},
+  {blocks:[[4,27,16]], rem:7}, {blocks:[[4,31,18]], rem:0}, {blocks:[[2,38,22],[2,39,22]], rem:0}, {blocks:[[3,36,22],[2,37,22]], rem:0}, {blocks:[[4,43,26],[1,44,26]], rem:0}
+];
+var QR_ALIGN = [null, [], [6,18], [6,22], [6,26], [6,30], [6,34], [6,22,38], [6,24,42], [6,26,46], [6,28,50]];
+var QR_EXP = [], QR_LOG = [];
+(function(){
+  var x = 1, i;
+  for(i=0;i<255;i++){ QR_EXP[i] = x; QR_LOG[x] = i; x <<= 1; if(x & 0x100) x ^= 0x11D; }
+  for(i=255;i<512;i++) QR_EXP[i] = QR_EXP[i-255];
+})();
+function qrMul(a, b){ return (a && b) ? QR_EXP[QR_LOG[a] + QR_LOG[b]] : 0; }
+function qrRSDivisor(deg){
+  var r = [], i, j;
+  for(i=0;i<deg;i++) r.push(0);
+  r[deg-1] = 1;
+  var root = 1;
+  for(i=0;i<deg;i++){
+    for(j=0;j<deg;j++){
+      r[j] = qrMul(r[j], root);
+      if(j+1 < deg) r[j] ^= r[j+1];
+    }
+    root = qrMul(root, 2);
+  }
+  return r;
+}
+function qrRSRemainder(data, div){
+  var r = [], i, j;
+  for(i=0;i<div.length;i++) r.push(0);
+  for(i=0;i<data.length;i++){
+    var factor = data[i] ^ r[0];
+    for(j=0;j<div.length-1;j++) r[j] = r[j+1];
+    r[div.length-1] = 0;
+    for(j=0;j<div.length;j++) r[j] ^= qrMul(div[j], factor);
+  }
+  return r;
+}
+function qrUtf8(s){
+  var out = [], i, c, c2, cp;
+  for(i=0;i<s.length;i++){
+    c = s.charCodeAt(i);
+    if(c < 0x80) out.push(c);
+    else if(c < 0x800){ out.push(0xC0 | (c>>6), 0x80 | (c&63)); }
+    else if(c >= 0xD800 && c <= 0xDBFF && i+1 < s.length){
+      c2 = s.charCodeAt(++i); cp = 0x10000 + ((c & 0x3FF)<<10) + (c2 & 0x3FF);
+      out.push(0xF0 | (cp>>18), 0x80 | ((cp>>12)&63), 0x80 | ((cp>>6)&63), 0x80 | (cp&63));
+    } else { out.push(0xE0 | (c>>12), 0x80 | ((c>>6)&63), 0x80 | (c&63)); }
+  }
+  return out;
+}
+function qrDataCodewords(ver){
+  var t = QR_ECC_M[ver], n = 0;
+  t.blocks.forEach(function(g){ n += g[0]*g[1]; });
+  return n;
+}
+function qrMaskBit(m, x, y){
+  switch(m){
+    case 0: return (x + y) % 2 === 0;
+    case 1: return y % 2 === 0;
+    case 2: return x % 3 === 0;
+    case 3: return (x + y) % 3 === 0;
+    case 4: return (Math.floor(x/3) + Math.floor(y/2)) % 2 === 0;
+    case 5: return (((x*y) % 2) + ((x*y) % 3)) === 0;
+    case 6: return (((x*y) % 2) + ((x*y) % 3)) % 2 === 0;
+    default: return (((x+y) % 2) + ((x*y) % 3)) % 2 === 0;
+  }
+}
+function qrFormatBits(mask){
+  var data = mask; // ECC level M => format bits 00, mask 3 bits
+  var rem = data, i;
+  for(i=0;i<10;i++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+  return ((data << 10) | rem) ^ 0x5412;
+}
+function qrEncodeMatrix(text){
+  var bytes = qrUtf8(String(text==null?"":text)), ver = 0, i, j, x, y;
+  for(i=1;i<=10;i++){
+    var cci0 = i < 10 ? 8 : 16;
+    if(4 + cci0 + bytes.length*8 <= qrDataCodewords(i)*8){ ver = i; break; }
+  }
+  if(!ver) return null;
+  var cci = ver < 10 ? 8 : 16, dcw = qrDataCodewords(ver), cap = dcw*8, bits = [];
+  function pushBits(val, len){ for(var k=len-1;k>=0;k--) bits.push((val >>> k) & 1); }
+  pushBits(4, 4); pushBits(bytes.length, cci);
+  for(i=0;i<bytes.length;i++) pushBits(bytes[i], 8);
+  for(i=0;i<4 && bits.length<cap;i++) bits.push(0);
+  while(bits.length % 8) bits.push(0);
+  var data = [];
+  for(i=0;i<bits.length;i+=8){ var bb = 0; for(j=0;j<8;j++) bb = (bb<<1) | bits[i+j]; data.push(bb); }
+  var pad = [0xEC, 0x11], pi = 0;
+  while(data.length < dcw) data.push(pad[pi++ % 2]);
+  // split into RS blocks, compute ECC, interleave
+  var table = QR_ECC_M[ver], blocks = [], eccs = [], eccLen = 0, pos = 0;
+  table.blocks.forEach(function(g){
+    eccLen = g[2];
+    var div = qrRSDivisor(g[2]);
+    for(var b=0;b<g[0];b++){
+      var blk = data.slice(pos, pos + g[1]); pos += g[1];
+      blocks.push(blk); eccs.push(qrRSRemainder(blk, div));
+    }
+  });
+  var code = [], maxD = 0;
+  blocks.forEach(function(blk){ if(blk.length > maxD) maxD = blk.length; });
+  for(i=0;i<maxD;i++) for(j=0;j<blocks.length;j++) if(i < blocks[j].length) code.push(blocks[j][i]);
+  for(i=0;i<eccLen;i++) for(j=0;j<eccs.length;j++) code.push(eccs[j][i]);
+  var totalBits = code.length*8 + table.rem, allBits = [];
+  for(i=0;i<code.length;i++) for(j=7;j>=0;j--) allBits.push((code[i] >>> j) & 1);
+  while(allBits.length < totalBits) allBits.push(0);
+  // matrix + function patterns
+  var size = 17 + 4*ver, mat = [], fn = [];
+  for(y=0;y<size;y++){ mat.push([]); fn.push([]); for(x=0;x<size;x++){ mat[y].push(false); fn[y].push(false); } }
+  function setFn(px, py, v){ if(px<0||py<0||px>=size||py>=size) return; mat[py][px] = !!v; fn[py][px] = true; }
+  for(i=0;i<size;i++){ setFn(6, i, i%2===0); setFn(i, 6, i%2===0); }
+  [[3,3],[size-4,3],[3,size-4]].forEach(function(c){
+    for(var dy=-4;dy<=4;dy++) for(var dx=-4;dx<=4;dx++){
+      var dist = Math.max(Math.abs(dx), Math.abs(dy));
+      setFn(c[0]+dx, c[1]+dy, dist===0 || dist===1 || dist===3);
+    }
+  });
+  var apos = QR_ALIGN[ver];
+  for(i=0;i<apos.length;i++) for(j=0;j<apos.length;j++){
+    if((i===0 && j===0) || (i===0 && j===apos.length-1) || (i===apos.length-1 && j===0)) continue;
+    for(var ady=-2;ady<=2;ady++) for(var adx=-2;adx<=2;adx++){
+      var ad = Math.max(Math.abs(adx), Math.abs(ady));
+      setFn(apos[i]+adx, apos[j]+ady, ad !== 1);
+    }
+  }
+  function putFormat(target, mask){
+    var fb = qrFormatBits(mask), k;
+    for(k=0;k<=5;k++) target[k][8] = !!((fb >>> k) & 1);
+    target[7][8] = !!((fb >>> 6) & 1);
+    target[8][8] = !!((fb >>> 7) & 1);
+    target[8][7] = !!((fb >>> 8) & 1);
+    for(k=9;k<15;k++) target[8][14-k] = !!((fb >>> k) & 1);
+    for(k=0;k<8;k++) target[8][size-1-k] = !!((fb >>> k) & 1);
+    for(k=8;k<15;k++) target[size-15+k][8] = !!((fb >>> k) & 1);
+    target[size-8][8] = true;
+  }
+  // reserve format info modules (real bits mask ke hisaab se baad me)
+  for(i=0;i<=5;i++) fn[i][8] = true;
+  fn[7][8] = fn[8][8] = fn[8][7] = true;
+  for(i=9;i<15;i++) fn[8][14-i] = true;
+  for(i=0;i<8;i++) fn[8][size-1-i] = true;
+  for(i=8;i<15;i++) fn[size-15+i][8] = true;
+  fn[size-8][8] = true;
+  if(ver >= 7){
+    var vrem = ver;
+    for(i=0;i<12;i++) vrem = (vrem << 1) ^ ((vrem >>> 11) * 0x1F25);
+    var vbits = (ver << 12) | vrem;
+    for(i=0;i<18;i++){
+      var vbit = !!((vbits >>> i) & 1), va = size - 11 + (i % 3), vb = Math.floor(i / 3);
+      setFn(va, vb, vbit); setFn(vb, va, vbit);
+    }
+  }
+  // place data bits (zigzag, right->left, skip timing col 6)
+  var bi = 0;
+  for(var right=size-1; right>=1; right-=2){
+    if(right === 6) right = 5;
+    for(var vert=0; vert<size; vert++){
+      for(j=0;j<2;j++){
+        var cx = right - j;
+        var upward = ((right + 1) & 2) === 0;
+        var cy = upward ? size - 1 - vert : vert;
+        if(!fn[cy][cx] && bi < allBits.length){ mat[cy][cx] = !!allBits[bi]; bi++; }
+      }
+    }
+  }
+  function candidate(mask){
+    var out = [], yy, xx;
+    for(yy=0;yy<size;yy++){
+      out.push([]);
+      for(xx=0;xx<size;xx++) out[yy].push(fn[yy][xx] ? mat[yy][xx] : (mat[yy][xx] !== qrMaskBit(mask, xx, yy)));
+    }
+    putFormat(out, mask);
+    return out;
+  }
+  function penalty(m){
+    var sc = 0, n = size, yy, xx, run;
+    for(yy=0;yy<n;yy++){
+      run = 1;
+      for(xx=1;xx<n;xx++){
+        if(m[yy][xx] === m[yy][xx-1]) run++;
+        else { if(run >= 5) sc += 3 + (run - 5); run = 1; }
+      }
+      if(run >= 5) sc += 3 + (run - 5);
+    }
+    for(xx=0;xx<n;xx++){
+      run = 1;
+      for(yy=1;yy<n;yy++){
+        if(m[yy][xx] === m[yy-1][xx]) run++;
+        else { if(run >= 5) sc += 3 + (run - 5); run = 1; }
+      }
+      if(run >= 5) sc += 3 + (run - 5);
+    }
+    for(yy=0;yy<n-1;yy++) for(xx=0;xx<n-1;xx++){
+      var cc = m[yy][xx];
+      if(cc === m[yy][xx+1] && cc === m[yy+1][xx] && cc === m[yy+1][xx+1]) sc += 3;
+    }
+    function finderAt(arr, s){
+      var pat = [true,false,true,true,true,false,true], k;
+      for(k=0;k<7;k++) if(arr[s+k] !== pat[k]) return false;
+      var before = s >= 4, after = s + 11 <= arr.length;
+      if(before) for(k=s-4;k<s;k++) if(arr[k]) before = false;
+      if(after) for(k=s+7;k<s+11;k++) if(arr[k]) after = false;
+      return before || after;
+    }
+    for(yy=0;yy<n;yy++){ var row = m[yy]; for(xx=0;xx+7<=n;xx++) if(finderAt(row, xx)) sc += 40; }
+    for(xx=0;xx<n;xx++){ var col = []; for(yy=0;yy<n;yy++) col.push(m[yy][xx]); for(yy=0;yy+7<=n;yy++) if(finderAt(col, yy)) sc += 40; }
+    var dark = 0;
+    for(yy=0;yy<n;yy++) for(xx=0;xx<n;xx++) if(m[yy][xx]) dark++;
+    sc += Math.floor(Math.abs(dark*100/(n*n) - 50) / 5) * 10;
+    return sc;
+  }
+  var best = null, bestScore = Infinity;
+  for(i=0;i<8;i++){ var cand = candidate(i), sc = penalty(cand); if(sc < bestScore){ bestScore = sc; best = cand; } }
+  return best;
+}
+var qrSvgCache = {};
+function qrSvgHtml(text, px){
+  var sz = Math.max(40, Math.round(px || 80));
+  var key = String(text) + "|" + sz;
+  if(qrSvgCache[key]) return qrSvgCache[key];
+  var mat = qrEncodeMatrix(text);
+  if(!mat) return "";
+  var n = mat.length, q = 4, d = "", x, y;
+  for(y=0;y<n;y++) for(x=0;x<n;x++) if(mat[y][x]) d += "M"+(x+q)+","+(y+q)+"h1v1h-1z";
+  var vb = n + q*2;
+  var out = '<svg class="ig-qr" xmlns="http://www.w3.org/2000/svg" viewBox="-'+q+' -'+q+' '+vb+' '+vb+'" width="'+sz+'" height="'+sz+'" style="width:'+sz+'px;height:'+sz+'px" shape-rendering="crispEdges" role="img" aria-label="Instagram QR"><rect x="-'+q+'" y="-'+q+'" width="'+vb+'" height="'+vb+'" fill="#fff"/><path d="'+d+'" fill="#000"/></svg>';
+  if(Object.keys(qrSvgCache).length > 30) qrSvgCache = {};
+  qrSvgCache[key] = out;
+  return out;
+}
+function signImgHtml(d, baseH){
+  if(!d || !d.showSign || !d.sign) return "";
+  var h = Math.max(18, Math.round((baseH || 48) * d.sigSize / 100));
+  return '<img class="sign-img" src="'+d.sign+'" alt="Authorised signatory" draggable="false" style="height:'+h+'px">';
+}
+function qrBlockHtml(d){
+  if(!d || !d.showQr) return "";
+  var url = instaUrl(d.insta); if(!url) return "";
+  var px = Math.round(80 * d.qrSize / 100);
+  var svg = qrSvgHtml(url, px); if(!svg) return "";
+  var label = instaLabel(d.insta);
+  return svg + '<div class="qr-cap"><b>Instagram</b><br>'+esc(label || "Scan QR")+'</div>';
+}
+/* Estimate + Simple bill: footer ke upar QR (left) + signature (right); jo set nahi hai wo nahi dikhta. */
+function docSignRowHtml(d){
+  var sig = "", qr = "";
+  if(d.showSign && d.sign){
+    sig = '<div class="doc-signbox"><div class="sign-for">for '+esc((state.business && state.business.name) || "")+'</div>'
+        + signImgHtml(d, 52) + '<div class="sign-cap">Authorised Signatory</div></div>';
+  }
+  if(d.showQr && instaUrl(d.insta)){
+    var inner = qrBlockHtml(d);
+    if(inner) qr = '<div class="doc-qrbox">'+inner+'</div>';
+  }
+  if(!sig && !qr) return "";
+  return '<div class="doc-signrow">'+qr+sig+'</div>';
+}
+/* GST invoice: signature "Authorised Signatory" ke upar, QR Declaration ke neeche. */
+function gstSignImgHtml(d){
+  if(!d || !d.showSign || !d.sign) return "";
+  return '<div class="gst-sign-img">'+signImgHtml(d, 46)+'</div>';
+}
+function gstQrHtml(d){
+  if(!d || !d.showQr) return "";
+  var inner = qrBlockHtml(d);
+  return inner ? '<div class="gst-qrbox">'+inner+'</div>' : "";
+}
+function loadDesignSign(input){
+  var file = input && input.files && input.files[0]; if(!file) return;
+  if(file.type && !/^image\//.test(file.type)){ toast("Sirf image file (PNG / JPG) chalegi."); input.value = ""; return; }
+  if(file.size > 3*1024*1024){ toast("Signature image bahut badi hai (max 3 MB)."); input.value = ""; return; }
+  var reader = new FileReader();
+  reader.onload = function(){
+    var raw = reader.result;
+    function store(dataUrl){ setDesign("sign", dataUrl); render(); toast("Signature logo save ho gaya ✓"); }
+    try{
+      var img = new Image();
+      img.onload = function(){
+        var out = raw || "";
+        try{
+          var maxW = 420, iw = img.width || maxW, ih = img.height || maxW;
+          var scale = Math.min(1, maxW / iw);
+          var w = Math.max(1, Math.round(iw * scale)), h = Math.max(1, Math.round(ih * scale));
+          var cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+          var ctx = cv.getContext("2d"); ctx.drawImage(img, 0, 0, w, h);
+          out = cv.toDataURL("image/png"); // PNG hi rakho: transparency + sharp signature
+          if(out.length > 900000){
+            var cv2 = document.createElement("canvas"); cv2.width = w; cv2.height = h;
+            var c2 = cv2.getContext("2d"); c2.fillStyle = "#fff"; c2.fillRect(0, 0, w, h); c2.drawImage(img, 0, 0, w, h);
+            var jpg = cv2.toDataURL("image/jpeg", 0.9); // bahut badi PNG ka white-bg fallback
+            if(jpg.length < out.length) out = jpg;
+          }
+          if(raw && raw.length <= 900000 && raw.length < out.length && /^data:image\/(png|jpe?g|webp|gif);base64,/i.test(raw)) out = raw;
+        }catch(e2){ out = raw; }
+        if(!designImg(out)){ toast("Signature image padhi nahi ja saki — PNG / JPG try karein."); input.value = ""; return; }
+        store(out);
+      };
+      img.onerror = function(){
+        if(designImg(raw)) store(raw);
+        else { toast("Signature image padhi nahi ja saki — PNG / JPG try karein."); input.value = ""; }
+      };
+      img.src = raw;
+    }catch(e){ store(raw); }
+  };
+  reader.readAsDataURL(file);
+}
+function removeDesignSign(){
+  if(!designOf().sign) return;
+  setDesign("sign", ""); render(); toast("Signature logo hata diya ✓");
+}
 function setDesign(k, v){
   var d = designOf();
   if(k==="preset"){ if(!DESIGN_PRESETS.some(function(p){return p.id===v;})) return; d.preset=v; d.accent=""; }
@@ -1844,7 +2208,11 @@ function setDesign(k, v){
   else if(k==="frame"){ if(!DESIGN_FRAMES.some(function(f){return f.id===v;})) return; d.frame=v; }
   else if(k==="table"){ if(!DESIGN_TABLES.some(function(f){return f.id===v;})) return; d.table=v; }
   else if(k==="pad"){ if(!DESIGN_PADS.some(function(f){return f.id===v;})) return; d.pad=v; }
-  else if(k==="showLogo"||k==="showWatermark"||k==="wmBills"){ d[k]=!!v; }
+  else if(k==="sign"){ var simg = designImg(v); if(v && !simg) return; d.sign=simg; }
+  else if(k==="showLogo"||k==="showWatermark"||k==="wmBills"||k==="showSign"||k==="showQr"){ d[k]=!!v; }
+  else if(k==="sigSize"){ d.sigSize=designClamp(v, 40, 200, d.sigSize); }
+  else if(k==="qrSize"){ d.qrSize=designClamp(v, 60, 160, d.qrSize); }
+  else if(k==="insta"){ d.insta=String(v==null?"":v).trim().slice(0,120); }
   else if(k==="wmOpacity"){ d.wmOpacity=designClamp(v, 4, 40, d.wmOpacity); }
   else if(k==="wmSize"){ d.wmSize=designClamp(v, 35, 85, d.wmSize); }
   else if(k==="headSize"){ d.headSize=designClamp(v, 70, 130, d.headSize); }
@@ -1952,7 +2320,7 @@ function toggleDesign(el){ if(!el || !el.getAttribute) return; setDesign(el.getA
 function slideDesign(el){ if(!el || !el.getAttribute) return; setDesign(el.getAttribute("data-k"), el.value); }
 function textDesign(el){ if(!el || !el.getAttribute) return; setDesign(el.getAttribute("data-k"), el.value); }
 function resetDesign(){
-  if(!confirm("Design ko default par reset karna hai? (Estimate / bill / catalog / customer data safe rahega; design, template, custom texts + lines, header/logo size, title/footer colours aur item positions default ho jayenge)")) return;
+  if(!confirm("Design ko default par reset karna hai? (Estimate / bill / catalog / customer data safe rahega; design, template, custom texts + lines, signature logo, Instagram QR, header/logo size, title/footer colours aur item positions default ho jayenge)")) return;
   designTextDraft = null; designLineDraft = null;
   state.design = JSON.parse(JSON.stringify(DEFAULT_DESIGN)); save();
   render(); toast("Design default par reset ho gaya ✓");
@@ -2002,6 +2370,12 @@ function syncDesignControls(){
   var hgo = document.getElementById("ds-headGapVal"); if(hgo) hgo.textContent = d.headGap + "px";
   var lgs = document.getElementById("ds-logoSize"); if(lgs && String(lgs.value)!==String(d.logoSize)) lgs.value = d.logoSize;
   var lgo = document.getElementById("ds-logoSizeVal"); if(lgo) lgo.textContent = d.logoSize + "%";
+  var sgs = document.getElementById("ds-sigSize"); if(sgs && String(sgs.value)!==String(d.sigSize)) sgs.value = d.sigSize;
+  var sgo = document.getElementById("ds-sigSizeVal"); if(sgo) sgo.textContent = d.sigSize + "%";
+  var qrs = document.getElementById("ds-qrSize"); if(qrs && String(qrs.value)!==String(d.qrSize)) qrs.value = d.qrSize;
+  var qro = document.getElementById("ds-qrSizeVal"); if(qro) qro.textContent = d.qrSize + "%";
+  var igh = document.getElementById("ds-instaHint");
+  if(igh){ var ighUrl = instaUrl(d.insta); igh.hidden = !ighUrl; var igc = document.getElementById("ds-instaUrl"); if(igc) igc.textContent = ighUrl; }
   var mvN = mvMovedCount(d), mvInfo = document.getElementById("designMvInfo");
   if(mvInfo) mvInfo.textContent = mvN ? (mvN+" item"+(mvN===1?"":"s")+" moved") : "0 moved — drag any item in preview";
   var mvBtn = document.getElementById("ds-mvReset"); if(mvBtn){ mvBtn.disabled = !mvN; mvBtn.textContent = mvN ? "↺ Reset item positions ("+mvN+")" : "↺ Reset item positions"; }
@@ -2267,6 +2641,24 @@ function deleteDesignLine(id){
   render();
   toast("Line hata di ✓");
 }
+function designExtrasCardHtml(d){
+  var instaVal = instaUrl(d.insta);
+  return '<div class="card" id="dsExtrasCard"><h2>🖊 Signature logo &amp; Instagram QR</h2>'
+    + '<label class="ds-label" for="ds-signFile">Signature logo <span class="hint">(PNG / JPG — signature ki image)</span></label>'
+    + '<div class="sig-upload">'
+    + (d.sign ? '<div class="sig-prev"><img src="'+d.sign+'" alt="Signature preview"></div>' : '<div class="sig-empty">Abhi koi signature logo nahi</div>')
+    + '<div class="row-actions"><label class="btn secondary small" for="ds-signFile" id="ds-signPick">'+(d.sign?'Change image':'Upload signature')+'</label><input type="file" id="ds-signFile" accept="image/*" onchange="loadDesignSign(this)" style="display:none">'
+    + (d.sign ? '<button type="button" class="btn small danger-ghost" id="ds-signRemove" onclick="removeDesignSign()">Remove</button>' : '')
+    + '</div></div>'
+    + '<label class="chk"><input type="checkbox" data-k="showSign"'+(d.showSign?' checked':'')+' onchange="toggleDesign(this)"> Show signature on documents</label>'
+    + '<label class="slider-row"><span>Signature size</span><input type="range" min="40" max="200" step="5" id="ds-sigSize" data-k="sigSize" value="'+d.sigSize+'" oninput="slideDesign(this)"><output id="ds-sigSizeVal">'+d.sigSize+'%</output></label>'
+    + '<div class="ds-sep"></div>'
+    + '<div class="field" style="margin-bottom:8px"><label for="ds-insta">Instagram username or link</label><input id="ds-insta" data-k="insta" value="'+esc(d.insta)+'" placeholder="@yourbrand or https://instagram.com/yourbrand" maxlength="120" oninput="textDesign(this)"><span class="hint">Sirf username likho (jaise @yourbrand) ya poora profile link — QR automatically ban jayega.</span></div>'
+    + '<p class="ds-note" id="ds-instaHint" style="margin:0 0 8px"'+(instaVal?'':' hidden')+'>QR link: <code id="ds-instaUrl">'+esc(instaVal)+'</code></p>'
+    + '<label class="chk"><input type="checkbox" data-k="showQr"'+(d.showQr?' checked':'')+' onchange="toggleDesign(this)"> Show Instagram QR on documents</label>'
+    + '<label class="slider-row"><span>QR size</span><input type="range" min="60" max="160" step="5" id="ds-qrSize" data-k="qrSize" value="'+d.qrSize+'" oninput="slideDesign(this)"><output id="ds-qrSizeVal">'+d.qrSize+'%</output></label>'
+    + '<p class="ds-note">Signature estimate, simple bill aur GST invoice teeno par lagta hai (GST me "Authorised Signatory" ke upar). Instagram QR PDF ke neeche aata hai — customer QR scan karke seedha aapka Instagram page khol sakta hai. QR poora offline banta hai (koi internet nahi chahiye).</p></div>';
+}
 function viewDesign(){
   var d = designOf(), t = designTheme(d);
   var s = '<div class="page-head"><div><h1>🎨 Design Studio</h1><p class="sub">Ready-made template chuno, colour / font / naye header, frame, table styles / page spacing / header size / logo size fine-tune karo, nayi divider lines aur custom text add karo aur kisi bhi item ko drag karke move karo — sab live preview aur sabhi documents (estimate, GST invoice, simple bill) par turant lagta hai. Changes auto-save hote hain.</p></div>'
@@ -2340,6 +2732,8 @@ function viewDesign(){
      + '<label class="slider-row"><span>Watermark size</span><input type="range" min="35" max="85" step="1" id="ds-wmSize" data-k="wmSize" value="'+d.wmSize+'" oninput="slideDesign(this)"><output id="ds-wmSizeVal">'+d.wmSize+'%</output></label>'
      + '<label class="chk"><input type="checkbox" data-k="wmBills"'+(d.wmBills?' checked':'')+' onchange="toggleDesign(this)"> Watermark on bills too (GST + Simple)</label>'
      + '<p class="ds-note"><b>Logo size</b> se header wala business logo chhota-bada hota hai (estimate, simple bill aur GST invoice — 100% default; header size se bhi scale hota hai). Business logo Business Profile se upload/change hota hai. <b>Watermark</b> halka (transparent) rehta hai taaki rates/amounts saaf padhe ja sakein.</p></div>';
+  // 6 — signature logo & Instagram QR
+  s += designExtrasCardHtml(d);
   s += '</div>';
   // preview column
   var tabs = [["estimate","Estimate"],["gst","GST Invoice"],["simple","Simple Bill"]];
@@ -2490,6 +2884,7 @@ function viewEstimateDoc(e){
      + docTotalsHtml(sub,disc,total,totalLabel,dz)
      + (e.notes?'<div class="terms"'+mvStyle(dz,"estTerms")+'><b>Terms</b>\n'+esc(e.notes)+'</div>':"")
      + customLinesHtml(dz, "estimate", "bottom") + customTextsHtml(dz, "estimate", "bottom")
+     + docSignRowHtml(dz)
      + '<div class="doc-foot"><span'+mvStyle(dz,"foot1")+'>'+esc(e.number)+' · Ver. '+e.version+' · '+fmtDate(e.issueDate)+'</span><span'+mvStyle(dz,"foot2")+'>'+esc(dz.footer||"Thank you for your business!")+'</span></div>'
      + '</div>';
   return s;
@@ -2678,6 +3073,7 @@ function simpleBillDocHtml(bill, received, balance, status){
   }
   s += (bill.notes?'<div class="terms"'+mvStyle(dz,"billTerms")+'><b>Terms</b>\n'+esc(bill.notes)+'</div>':"")
      + customLinesHtml(dz, "simple", "bottom") + customTextsHtml(dz, "simple", "bottom")
+     + docSignRowHtml(dz)
      + '<div class="doc-foot"><span'+mvStyle(dz,"foot1")+'>'+esc(bill.number)+' · from '+esc(bill.estimateNumber)+' Ver. '+bill.version+'</span><span'+mvStyle(dz,"foot2")+'>'+esc(dz.footer||"Thank you for your business!")+'</span></div></div>';
   return s;
 }
@@ -2794,9 +3190,11 @@ function gstBillDocHtml(bill, received, balance, status){
      + '<p'+mvStyle(dz,"gstPayBalance")+'><b>Balance Due: '+money(balance)+'</b> <span class="mv-inline"'+mvStyle(dz,"gstPayStamp","margin-left:8px")+'><span class="stamp'+stampCls+'">'+stampTxt+'</span></span></p>'
      + (bill.payments.length ? bill.payments.slice().sort(function(a2,b2){return a2.date<b2.date?-1:1;}).map(function(p){ payLineN++; return '<p'+mvStyle(dz,"gstPayLine"+payLineN)+'>'+fmtGstDate(p.date)+' — '+esc(p.note||"Payment")+' : '+money(p.amount)+'</p>'; }).join("") : "")
      + '</div></div>';
+  var gstSignImg = gstSignImgHtml(dz);
   s += '<div class="gst-cols" style="margin-top:18px"><div class="gst-sec" style="max-width:55%"><h4'+mvStyle(dz,"gstDeclLabel")+'>Declaration</h4><p'+mvStyle(dz,"gstDeclText")+'>We declare that this invoice shows the actual price of the goods described and that all particulars are true and correct.</p>'
-     + (bill.notes?'<p'+mvStyle(dz,"gstDeclNotes","white-space:pre-line;margin-top:8px")+'>'+esc(bill.notes)+'</p>':"") + '</div>'
-     + '<div class="gst-sec" style="text-align:right"><p'+mvStyle(dz,"gstSignFor")+'>for '+esc(b.name||"")+'</p><p'+mvStyle(dz,"gstSignAuth","margin-top:44px")+'>Authorised Signatory</p></div></div>'
+     + (bill.notes?'<p'+mvStyle(dz,"gstDeclNotes","white-space:pre-line;margin-top:8px")+'>'+esc(bill.notes)+'</p>':"")
+     + gstQrHtml(dz) + '</div>'
+     + '<div class="gst-sec" style="text-align:right"><p'+mvStyle(dz,"gstSignFor")+'>for '+esc(b.name||"")+'</p>'+gstSignImg+'<p'+mvStyle(dz,"gstSignAuth", gstSignImg ? "margin-top:4px" : "margin-top:44px")+'>Authorised Signatory</p></div></div>'
      + '<div class="gst-sign"><span'+mvStyle(dz,"gstFootSeal")+'>Customer\'s Seal and Signature</span><span'+mvStyle(dz,"gstFootCg","color:var(--foot-col,#555)")+'>This is a Computer Generated Invoice</span><span'+mvStyle(dz,"gstFootRef")+'>'+esc(bill.number)+' · '+esc(bill.estimateNumber)+' Ver. '+bill.version+'</span></div>'
      + customLinesHtml(dz, "gst", "bottom") + customTextsHtml(dz, "gst", "bottom")
      + '</div></div>';
