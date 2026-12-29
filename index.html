@@ -236,7 +236,7 @@ tr:last-child td{border-bottom:none}
 .doc-head .bname{font-size:calc(22px * var(--head-scale,1));font-weight:800;line-height:1.2;margin-bottom:var(--head-gap,4px)}
 .doc-head p{margin:0 0 var(--head-gap,4px);font-size:calc(15px * var(--head-scale,1));line-height:1.35}
 .doc-head>div:first-child>:last-child{margin-bottom:0}
-.doc-head img{display:block;max-height:calc(56px * var(--head-scale,1));max-width:calc(180px * var(--head-scale,1));object-fit:contain;margin:0 0 calc(var(--head-gap,4px) + 4px)}
+.doc-head img{display:block;max-height:calc(56px * var(--head-scale,1));max-width:calc(180px * var(--head-scale,1));object-fit:contain;zoom:var(--logo-scale,1);margin:0 0 calc(var(--head-gap,4px) + 4px)}
 .doc-type{font-size:calc(26px * var(--head-scale,1));font-weight:800;color:var(--title-col,var(--brand));text-align:right;letter-spacing:.02em;line-height:1.2}
 .doc-meta{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:22px;font-size:14px}
 .doc-meta h4{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
@@ -266,6 +266,9 @@ tr:last-child td{border-bottom:none}
 .doc-ct.doc-ct-center{text-align:center}
 .doc-ct.doc-ct-right{text-align:right}
 .doc-ct.doc-ct-bold{font-weight:700;color:var(--ink)}
+/* Divider lines (Design Studio → Divider lines): user ke add kiye horizontal lines (width/thickness/style/colour inline) */
+.doc-line{position:relative;height:0;border:0;border-top:2px solid var(--brand);margin:12px 0;max-width:100%}
+.doc-line::after{content:"";position:absolute;left:0;right:0;top:-7px;bottom:-7px}
 /* Watermark layer: logo image (Anvi Shree Events), subtle opacity. Clipping sirf apni layer mein hai — doc ka content kabhi clip nahi hota. */
 .doc{position:relative}
 .doc-watermark{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;z-index:0}
@@ -301,7 +304,7 @@ tr:last-child td{border-bottom:none}
 .mv-inline{display:inline-block}
 /* GST invoice header wrapper + design variables */
 .gst-logo{text-align:center;margin-bottom:calc(var(--head-gap,4px) + 2px)}
-.gst-logo img{max-height:calc(52px * var(--head-scale,1));max-width:calc(180px * var(--head-scale,1));object-fit:contain}
+.gst-logo img{max-height:calc(52px * var(--head-scale,1));max-width:calc(180px * var(--head-scale,1));object-fit:contain;zoom:var(--logo-scale,1)}
 .doc[data-head="banner"] .gst-head{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;padding:calc(16px * var(--head-scale,1)) calc(18px * var(--head-scale,1)) calc(12px * var(--head-scale,1));border-radius:10px;margin-bottom:16px}
 .doc[data-head="banner"] .gst-head .gst-title,.doc[data-head="banner"] .gst-head .gst-co,.doc[data-head="banner"] .gst-head .gst-sub{color:#fff}
 .doc[data-head="banner"] .gst-head .gst-contact{border-color:rgba(255,255,255,.6);margin:calc(var(--head-gap,4px) * 2) 0 0}
@@ -476,6 +479,9 @@ table tbody tr:hover{background:var(--row-hover)}
 .ct-item .row-actions{margin:0}
 .ct-item .btn.small{padding:4px 9px;font-size:11.5px}
 .ct-empty{font-size:12px;color:var(--muted);margin:10px 0 0;line-height:1.45}
+.ln-prev{height:16px;display:flex;align-items:center;margin-bottom:2px}
+.ln-prev i{display:block;max-width:100%;height:0}
+.tf-color-row .btn.small:disabled{opacity:.45;cursor:not-allowed}
 .chk{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;margin:8px 0;cursor:pointer}
 .chk input{width:16px;height:16px;accent-color:var(--brand);margin:0}
 .slider-row{display:flex;align-items:center;gap:10px;font-size:12.5px;font-weight:700;margin:8px 0}
@@ -633,7 +639,7 @@ var DESIGN_TEMPLATES = [
   {id:"violet-festive", name:"Violet Festive", desc:"Violet accent, Trebuchet, banner header, rounded, striped", preset:"indigo", accent:"#7c3aed", font:"trebuchet", header:"banner", frame:"rounded", table:"striped"},
   {id:"ocean-aqua", name:"Ocean Aqua", desc:"Teal, Trebuchet, minimal header, soft table", preset:"teal", accent:"", font:"trebuchet", header:"minimal", frame:"none", table:"soft"}
 ];
-var DEFAULT_DESIGN = { preset:"indigo", accent:"", font:"segoe", header:"classic", frame:"none", table:"soft", headSize:100, headGap:4, titleEst:"", titleBill:"", footer:"", titleColor:"", footerColor:"", showLogo:true, showWatermark:true, wmOpacity:14, wmSize:62, wmBills:false, texts:[], mv:{} };
+var DEFAULT_DESIGN = { preset:"indigo", accent:"", font:"segoe", header:"classic", frame:"none", table:"soft", headSize:100, headGap:4, logoSize:100, titleEst:"", titleBill:"", footer:"", titleColor:"", footerColor:"", showLogo:true, showWatermark:true, wmOpacity:14, wmSize:62, wmBills:false, texts:[], lines:[], mv:{} };
 var designPreviewKind = "estimate";
 /* Move-text blocks: har key document ke ek visual element par data-mv="key" lagati hai (offsets state.design.mv[key] = {x,y} px).
    Har text line / table bar / row / totals line apna alag block hai — group-wise nahi, individual drag. */
@@ -665,9 +671,9 @@ var MV_LABELS = {
   gstFootSeal:"Footer: Customer seal", gstFootCg:"Footer: computer generated note", gstFootRef:"Footer: bill reference"
 };
 var MV_KEYS = Object.keys(MV_LABELS);
-/* Row-wise blocks (dynamic): prefix + 1-based row number (1..999). ct = user ke add kiye custom text (id 1..999). */
-var MV_DYN_RE = /^(estRow|estPkgRow|billRow|billPkgRow|billPayRow|gstRow|gstPkgRow|gstTaxLine|gstTaxRow|gstPayLine|ct)([1-9][0-9]{0,2})$/;
-var MV_DYN_LABELS = { estRow:"Estimate item row", estPkgRow:"Estimate package row", billRow:"Bill item row", billPkgRow:"Bill package row", billPayRow:"Payment row", gstRow:"GST item row", gstPkgRow:"GST package row", gstTaxLine:"GST tax row", gstTaxRow:"Tax Analysis row", gstPayLine:"GST payment line", ct:"Custom text" };
+/* Row-wise blocks (dynamic): prefix + 1-based row number (1..999). ct = user ke add kiye custom text, ln = add ki hui divider line (id 1..999). */
+var MV_DYN_RE = /^(estRow|estPkgRow|billRow|billPkgRow|billPayRow|gstRow|gstPkgRow|gstTaxLine|gstTaxRow|gstPayLine|ct|ln)([1-9][0-9]{0,2})$/;
+var MV_DYN_LABELS = { estRow:"Estimate item row", estPkgRow:"Estimate package row", billRow:"Bill item row", billPkgRow:"Bill package row", billPayRow:"Payment row", gstRow:"GST item row", gstPkgRow:"GST package row", gstTaxLine:"GST tax row", gstTaxRow:"Tax Analysis row", gstPayLine:"GST payment line", ct:"Custom text", ln:"Divider line" };
 /* Custom text lines: Design Studio se add hone wali extra lines (estimate / bill / GST). */
 var TEXT_DOCS = [
   {id:"all", name:"All documents"},
@@ -684,6 +690,10 @@ var TEXT_PLACES = [
 var TEXT_ALIGNS = [{id:"left", name:"Left"},{id:"center", name:"Center"},{id:"right", name:"Right"}];
 var TEXT_LIMIT = 600, TEXT_MAX = 30;
 var designTextDraft = null; // Design Studio mein edit ho raha custom text (null = naya add)
+/* Divider lines (nayi horizontal lines): Design Studio se add hone wali extra lines (estimate / bill / GST). */
+var LINE_STYLES = [{id:"solid", name:"Solid"},{id:"dashed", name:"Dashed"},{id:"dotted", name:"Dotted"},{id:"double", name:"Double"}];
+var LINE_WIDTH_MIN = 20, LINE_WIDTH_MAX = 100, LINE_THICK_MIN = 1, LINE_THICK_MAX = 8, LINE_MAX = 30;
+var designLineDraft = null; // Design Studio mein edit ho rahi divider line (null = nayi add)
 /* Purane group-wise keys → naye individual block keys (saved offsets migrate ho jaate hain). */
 var MV_LEGACY = { headBiz:"bizName", headTitle:"docTitle", meta1:"infoNo", meta2:"custName", meta3:"eventName",
   gstHead:"gstTitle", gstBuyer:"gstBuyerName", gstInv:"gstInvNo", gstDispatch:"gstDispatchName", gstPlace:"gstPlaceLine", gstMeta:"gstMetaOrdNo",
@@ -1007,6 +1017,7 @@ function render(){
   if(r.name!=="customers" && custForm) custForm = null;
   if(r.name!=="bills" && Object.keys(payDraft||{}).length) payDraft = {};
   if(r.name!=="design" && designTextDraft) designTextDraft = null;
+  if(r.name!=="design" && designLineDraft) designLineDraft = null;
   var pickerRoute = r.name==="estimates" && (r.a1==="new" || r.a2==="edit");
   if(!pickerRoute) pickEdit = null; // doosre tab par jaate hi picker ka edit form band
   var billIdNow = r.name==="bills" ? r.a1 : "";
@@ -1618,6 +1629,41 @@ function customTextsHtml(dz, ctx, place){
     return '<div class="'+cls+'"'+mvStyle(dz, "ct"+t.id)+'>'+esc(t.text).replace(/\n/g,"<br>")+'</div>';
   }).join("");
 }
+/* Divider lines normalize: valid id 1..999 (unique), doc/place/align/style whitelist, width 20..100, thick 1..8, colour hex or "" (theme accent), max 30 entries. */
+function makeDesignLine(o, id){
+  o = o || {};
+  return { id:id, doc:designOneOf(TEXT_DOCS,o.doc,"all"), place:designOneOf(TEXT_PLACES,o.place,"mid"), align:designOneOf(TEXT_ALIGNS,o.align,"left"),
+    width:designClamp(o.width, LINE_WIDTH_MIN, LINE_WIDTH_MAX, 100), thick:designClamp(o.thick, LINE_THICK_MIN, LINE_THICK_MAX, 2),
+    style:designOneOf(LINE_STYLES,o.style,"solid"), color:designHex(o.color) };
+}
+function designLines(raw){
+  if(!Array.isArray(raw)) return [];
+  var out = [], seen = {};
+  raw.forEach(function(l){
+    if(out.length>=LINE_MAX || !l || typeof l!=="object") return;
+    var id = parseInt(l.id, 10);
+    if(!(id>=1 && id<=999) || seen[id]) return;
+    seen[id] = 1;
+    out.push(makeDesignLine(l, id));
+  });
+  out.sort(function(a,b){ return a.id-b.id; });
+  return out;
+}
+function lineColorOf(l){ return designHex(l && l.color) || "var(--brand)"; }
+function lineBorderCss(l){ return designClamp(l && l.thick, LINE_THICK_MIN, LINE_THICK_MAX, 2) + "px " + designOneOf(LINE_STYLES, l && l.style, "solid") + " " + lineColorOf(l); }
+function lineStyleAttr(l){
+  var w = designClamp(l && l.width, LINE_WIDTH_MIN, LINE_WIDTH_MAX, 100);
+  var al = designOneOf(TEXT_ALIGNS, l && l.align, "left");
+  return "width:"+w+"%;margin:12px 0;border-top:"+lineBorderCss(l)+";" + (al==="center" ? "margin-left:auto;margin-right:auto;" : (al==="right" ? "margin-left:auto;margin-right:0;" : ""));
+}
+/* Divider lines ek place par render karo (ctx = estimate | simple | gst). Har line apna alag draggable block (ln<id>). */
+function customLinesHtml(dz, ctx, place){
+  var list = ((dz && dz.lines) || []).filter(function(l){ return l.place===place && textAppliesDoc(l, ctx); });
+  if(!list.length) return "";
+  return list.map(function(l){
+    return '<div class="doc-line"'+mvStyle(dz, "ln"+l.id, lineStyleAttr(l))+'></div>';
+  }).join("");
+}
 function designOptName(list, id){ var x = list.filter(function(o){ return o.id===id; })[0]; return x ? x.name : String(id==null?"":id); }
 function mvGet(d, key){ var p = (d && d.mv && d.mv[key]) || null; return p ? {x:p.x||0, y:p.y||0} : {x:0, y:0}; }
 function mvStyle(d, key, extra){ // block ke liye data-mv + inline offsets; extra = us block ka pehle wala inline style (e.g. max-width:55%)
@@ -1637,6 +1683,7 @@ function designOf(){
     table: designOneOf(DESIGN_TABLES, raw.table, DEFAULT_DESIGN.table),
     headSize: designClamp(raw.headSize, 70, 130, DEFAULT_DESIGN.headSize),
     headGap: designClamp(raw.headGap, 0, 20, DEFAULT_DESIGN.headGap),
+    logoSize: designClamp(raw.logoSize, 40, 250, DEFAULT_DESIGN.logoSize),
     titleEst: String(raw.titleEst==null?"":raw.titleEst).slice(0,60),
     titleBill: String(raw.titleBill==null?"":raw.titleBill).slice(0,60),
     footer: String(raw.footer==null?"":raw.footer).slice(0,120),
@@ -1648,6 +1695,7 @@ function designOf(){
     wmSize: designClamp(raw.wmSize, 35, 85, DEFAULT_DESIGN.wmSize),
     wmBills: raw.wmBills===true,
     texts: designTexts(raw.texts),
+    lines: designLines(raw.lines),
     mv: designMv(raw.mv)
   };
 }
@@ -1720,7 +1768,7 @@ function docOpen(kind){
   var d = designOf(), t = designTheme(d);
   var style = "--brand:"+t.accent+";--brand2:"+t.accent2+";--brand-soft:"+t.soft+";--ink:"+t.ink+";--muted:"+t.muted+";--line:"+t.line+";--line-soft:"+t.lineSoft+";--th-bg:"+t.th
     + ";--g-strong:"+t.gStrong+";--g-soft:"+t.gSoft+";--g-title:"+t.gTitle+";--g-ink:"+t.gInk+";--g-co:"+t.gCo
-    + ";font-family:"+docFont(d)+";--wm-op:"+(d.wmOpacity/100)+";--wm-size:"+d.wmSize+"%;--wm-max:"+Math.round(d.wmSize*540/62)+"px;--head-scale:"+(d.headSize/100)+";--head-gap:"+d.headGap+"px"
+    + ";font-family:"+docFont(d)+";--wm-op:"+(d.wmOpacity/100)+";--wm-size:"+d.wmSize+"%;--wm-max:"+Math.round(d.wmSize*540/62)+"px;--logo-scale:"+(d.logoSize/100)+";--head-scale:"+(d.headSize/100)+";--head-gap:"+d.headGap+"px"
     + (d.titleColor ? ";--title-col:"+d.titleColor : "") + (d.footerColor ? ";--foot-col:"+d.footerColor : "");
   return '<div class="doc" id="printDoc" data-doc="'+kind+'" data-head="'+d.header+'" data-frame="'+d.frame+'" data-table="'+d.table+'" style="'+style+'">';
 }
@@ -1743,6 +1791,7 @@ function setDesign(k, v){
   else if(k==="wmSize"){ d.wmSize=designClamp(v, 35, 85, d.wmSize); }
   else if(k==="headSize"){ d.headSize=designClamp(v, 70, 130, d.headSize); }
   else if(k==="headGap"){ d.headGap=designClamp(v, 0, 20, d.headGap); }
+  else if(k==="logoSize"){ d.logoSize=designClamp(v, 40, 250, d.logoSize); }
   else if(k==="titleEst"||k==="titleBill"){ d[k]=String(v==null?"" : v).slice(0,60); }
   else if(k==="footer"){ d.footer=String(v==null?"":v).slice(0,120); }
   else if(k==="titleColor"||k==="footerColor"){ var col = v ? designHex(v) : ""; if(v && !col) return; d[k] = col; }
@@ -1845,8 +1894,8 @@ function toggleDesign(el){ if(!el || !el.getAttribute) return; setDesign(el.getA
 function slideDesign(el){ if(!el || !el.getAttribute) return; setDesign(el.getAttribute("data-k"), el.value); }
 function textDesign(el){ if(!el || !el.getAttribute) return; setDesign(el.getAttribute("data-k"), el.value); }
 function resetDesign(){
-  if(!confirm("Design ko default par reset karna hai? (Estimate / bill / catalog / customer data safe rahega; design, template, custom texts, header size, title/footer colours aur item positions default ho jayenge)")) return;
-  designTextDraft = null;
+  if(!confirm("Design ko default par reset karna hai? (Estimate / bill / catalog / customer data safe rahega; design, template, custom texts + lines, header/logo size, title/footer colours aur item positions default ho jayenge)")) return;
+  designTextDraft = null; designLineDraft = null;
   state.design = JSON.parse(JSON.stringify(DEFAULT_DESIGN)); save();
   render(); toast("Design default par reset ho gaya ✓");
 }
@@ -1893,6 +1942,8 @@ function syncDesignControls(){
   var hg = document.getElementById("ds-headGap"); if(hg && String(hg.value)!==String(d.headGap)) hg.value = d.headGap;
   var hso = document.getElementById("ds-headSizeVal"); if(hso) hso.textContent = d.headSize + "%";
   var hgo = document.getElementById("ds-headGapVal"); if(hgo) hgo.textContent = d.headGap + "px";
+  var lgs = document.getElementById("ds-logoSize"); if(lgs && String(lgs.value)!==String(d.logoSize)) lgs.value = d.logoSize;
+  var lgo = document.getElementById("ds-logoSizeVal"); if(lgo) lgo.textContent = d.logoSize + "%";
   var mvN = mvMovedCount(d), mvInfo = document.getElementById("designMvInfo");
   if(mvInfo) mvInfo.textContent = mvN ? (mvN+" item"+(mvN===1?"":"s")+" moved") : "0 moved — drag any item in preview";
   var mvBtn = document.getElementById("ds-mvReset"); if(mvBtn){ mvBtn.disabled = !mvN; mvBtn.textContent = mvN ? "↺ Reset item positions ("+mvN+")" : "↺ Reset item positions"; }
@@ -2040,9 +2091,127 @@ function deleteDesignText(id){
   render();
   toast("Custom text hata diya ✓");
 }
+/* ---- Divider lines (Design Studio) — add / edit / delete horizontal lines in the format ---- */
+function designLinePreviewStyle(l){
+  var w = designClamp(l && l.width, LINE_WIDTH_MIN, LINE_WIDTH_MAX, 100);
+  return "width:"+Math.max(25, Math.round(w*0.55))+"%;border-top:"+lineBorderCss(l)+";";
+}
+function designLinesListHtml(d){
+  var list = (d && d.lines) || [];
+  if(!list.length) return '<p class="ct-empty" id="ds-lnEmpty">Abhi koi extra line add nahi ki. Upar options choose karke <b>➕ Add line</b> dabao — wo PDF mein divider line ban kar aayegi aur preview mein drag bhi ho sakegi.</p>';
+  return '<div class="ct-list">' + list.map(function(l){
+    var docN = designOptName(TEXT_DOCS, l.doc), placeN = designOptName(TEXT_PLACES, l.place), alignN = designOptName(TEXT_ALIGNS, l.align), styleN = designOptName(LINE_STYLES, l.style);
+    return '<div class="ct-item ln-item">'
+      + '<div class="ln-prev"><i style="'+designLinePreviewStyle(l)+'"></i></div>'
+      + '<div class="ct-meta"><span class="badge ver">'+esc(docN)+'</span><span class="muted">'+esc(placeN)+' · '+esc(alignN)+' · '+l.width+'% · '+l.thick+'px · '+esc(styleN)+(l.color?' · '+esc(l.color.toUpperCase()):' · Theme colour')+'</span></div>'
+      + '<div class="row-actions"><button type="button" class="btn small secondary" onclick="editDesignLine('+l.id+')">✏️ Edit</button>'
+      + '<button type="button" class="btn small danger-ghost" onclick="deleteDesignLine('+l.id+')">🗑 Delete</button></div></div>';
+  }).join("") + '</div>';
+}
+function designLinesCardHtml(d){
+  var t = designTheme(d);
+  var ed = (designLineDraft && designLineDraft.id) ? designLineDraft : null;
+  var cur = ed || { doc:"all", place:"mid", align:"left", width:100, thick:2, style:"solid", color:"" };
+  var col = cur.color || t.accent;
+  return '<div class="card"><h2>📐 Divider lines (nayi line add karo)</h2>'
+    + '<p class="ds-note" style="margin-top:0">Format mein koi bhi nayi horizontal line add karo — sections ke beech separator ya highlight line. Document, jagah, width, motai, style aur colour choose karo; preview mein drag se position bhi set kar sakte ho.</p>'
+    + '<div class="ct-row"><div class="field"><label for="ds-lnDoc">Kis document mein?</label><select id="ds-lnDoc">'
+    + TEXT_DOCS.map(function(x){ return '<option value="'+x.id+'"'+(cur.doc===x.id?' selected':'')+'>'+esc(x.name)+'</option>'; }).join("")
+    + '</select></div><div class="field"><label for="ds-lnPlace">Kahan?</label><select id="ds-lnPlace">'
+    + TEXT_PLACES.map(function(x){ return '<option value="'+x.id+'"'+(cur.place===x.id?' selected':'')+'>'+esc(x.name)+'</option>'; }).join("")
+    + '</select></div></div>'
+    + '<div class="ct-row"><div class="field"><label for="ds-lnAlign">Alignment</label><select id="ds-lnAlign">'
+    + TEXT_ALIGNS.map(function(x){ return '<option value="'+x.id+'"'+(cur.align===x.id?' selected':'')+'>'+esc(x.name)+'</option>'; }).join("")
+    + '</select></div><div class="field"><label for="ds-lnStyle">Line style</label><select id="ds-lnStyle">'
+    + LINE_STYLES.map(function(x){ return '<option value="'+x.id+'"'+(cur.style===x.id?' selected':'')+'>'+esc(x.name)+'</option>'; }).join("")
+    + '</select></div></div>'
+    + '<label class="slider-row"><span>Width</span><input type="range" min="'+LINE_WIDTH_MIN+'" max="'+LINE_WIDTH_MAX+'" step="5" id="ds-lnWidth" value="'+cur.width+'" oninput="lnSlide(this,\'width\')"><output id="ds-lnWidthVal">'+cur.width+'%</output></label>'
+    + '<label class="slider-row"><span>Thickness</span><input type="range" min="'+LINE_THICK_MIN+'" max="'+LINE_THICK_MAX+'" step="1" id="ds-lnThick" value="'+cur.thick+'" oninput="lnSlide(this,\'thick\')"><output id="ds-lnThickVal">'+cur.thick+'px</output></label>'
+    + '<div class="tf-color-row"><label for="ds-lnColor">Line colour</label><input type="color" id="ds-lnColor" value="'+col+'" data-default="'+(cur.color?'0':'1')+'" oninput="lnColorPick(this)"><button type="button" class="btn secondary small" id="ds-lnColorClear" onclick="lnColorReset()">↺ Default</button><code id="ds-lnColorHex">'+(cur.color?cur.color.toUpperCase():'Default')+'</code></div>'
+    + '<div class="row-actions" style="margin-top:10px"><button type="button" class="btn '+(ed?'':'green ')+'small" id="ds-lnSave" onclick="saveDesignLine()">'+(ed?'💾 Update line':'➕ Add line')+'</button>'
+    + (ed?'<button type="button" class="btn secondary small" onclick="cancelDesignLineEdit()">Cancel</button>':'')
+    + '</div><div id="ds-lnList">'+designLinesListHtml(d)+'</div></div>';
+}
+function lnSlide(el, k){
+  if(!el) return;
+  var n = k==="width" ? designClamp(el.value, LINE_WIDTH_MIN, LINE_WIDTH_MAX, 100) : designClamp(el.value, LINE_THICK_MIN, LINE_THICK_MAX, 2);
+  var out = (typeof document!=="undefined" && document.getElementById) ? document.getElementById(el.id+"Val") : null;
+  if(out) out.textContent = n + (k==="width" ? "%" : "px");
+}
+function lnColorPick(el){
+  if(!el || !el.getAttribute) return;
+  if(el.setAttribute) el.setAttribute("data-default","0");
+  var h = designHex(el.value);
+  var hex = (typeof document!=="undefined" && document.getElementById) ? document.getElementById("ds-lnColorHex") : null;
+  if(hex) hex.textContent = h ? h.toUpperCase() : "Custom";
+}
+function lnColorReset(){
+  if(typeof document==="undefined" || !document.getElementById) return;
+  var inp = document.getElementById("ds-lnColor"), t = designTheme(designOf());
+  if(inp){ inp.value = t.accent; if(inp.setAttribute) inp.setAttribute("data-default","1"); }
+  var hex = document.getElementById("ds-lnColorHex"); if(hex) hex.textContent = "Default";
+}
+function saveDesignLine(){
+  if(typeof document==="undefined") return;
+  var val = function(id, fb){ var el = document.getElementById(id); return (el && el.value!=null) ? el.value : fb; };
+  var doc = designOneOf(TEXT_DOCS, val("ds-lnDoc","all"), "all");
+  var place = designOneOf(TEXT_PLACES, val("ds-lnPlace","mid"), "mid");
+  var align = designOneOf(TEXT_ALIGNS, val("ds-lnAlign","left"), "left");
+  var style = designOneOf(LINE_STYLES, val("ds-lnStyle","solid"), "solid");
+  var width = designClamp(val("ds-lnWidth",100), LINE_WIDTH_MIN, LINE_WIDTH_MAX, 100);
+  var thick = designClamp(val("ds-lnThick",2), LINE_THICK_MIN, LINE_THICK_MAX, 2);
+  var cEl = document.getElementById("ds-lnColor");
+  var color = (cEl && cEl.getAttribute && cEl.getAttribute("data-default")==="1") ? "" : designHex(cEl && cEl.value);
+  var d = designOf(), list = designLines(d.lines);
+  var editing = (designLineDraft && designLineDraft.id) ? designLineDraft.id : null;
+  var item = { doc:doc, place:place, align:align, width:width, thick:thick, style:style, color:color };
+  if(editing){
+    var found = false;
+    list = list.map(function(l){ if(l.id!==editing) return l; found = true; return makeDesignLine(item, editing); });
+    if(!found){ designLineDraft = null; toast("Ye line ab maujood nahi hai."); render(); return; }
+  } else {
+    if(list.length >= LINE_MAX){ toast("Sirf "+LINE_MAX+" lines tak add kar sakte ho."); return; }
+    var maxId = 0; list.forEach(function(l){ if(l.id>maxId) maxId = l.id; });
+    if(maxId >= 999){ toast("Line limit aa gayi hai."); return; }
+    list.push(makeDesignLine(item, maxId+1));
+  }
+  d.lines = designLines(list);
+  state.design = d; save();
+  designLineDraft = null;
+  // preview usi document par le jao jahan nayi line dikhegi
+  if(doc==="estimate") designPreviewKind = "estimate";
+  else if(doc==="gst") designPreviewKind = "gst";
+  else if(doc==="simple") designPreviewKind = "simple";
+  else if(doc==="bills" && designPreviewKind==="estimate") designPreviewKind = "gst";
+  render();
+  toast((editing ? "Line update ho gayi ✓" : "Nayi line add ho gayi ✓") + " Preview mein drag karke position set karo.");
+}
+function editDesignLine(id){
+  id = parseInt(id, 10);
+  var l = designOf().lines.filter(function(x){ return x.id===id; })[0];
+  if(!l) return;
+  designLineDraft = { id:l.id, doc:l.doc, place:l.place, align:l.align, width:l.width, thick:l.thick, style:l.style, color:l.color };
+  render();
+  try{ var el = document.getElementById("ds-lnDoc"); if(el && el.scrollIntoView) el.scrollIntoView({block:"center"}); }catch(e){}
+}
+function cancelDesignLineEdit(){ designLineDraft = null; render(); }
+function deleteDesignLine(id){
+  id = parseInt(id, 10);
+  var d = designOf(), before = d.lines.length;
+  var list = d.lines.filter(function(l){ return l.id!==id; });
+  if(list.length===before) return;
+  if(!confirm("Line #"+id+" hata deni hai?")) return;
+  d.lines = list;
+  var key = "ln"+id;
+  if(d.mv && d.mv[key]) delete d.mv[key];
+  state.design = d; save();
+  if(designLineDraft && designLineDraft.id===id) designLineDraft = null;
+  render();
+  toast("Line hata di ✓");
+}
 function viewDesign(){
   var d = designOf(), t = designTheme(d);
-  var s = '<div class="page-head"><div><h1>🎨 Design Studio</h1><p class="sub">Ready-made template chuno, colour / font / layout / header size fine-tune karo, custom text add karo aur kisi bhi item ko drag karke move karo — sab live preview aur sabhi documents (estimate, GST invoice, simple bill) par turant lagta hai. Changes auto-save hote hain.</p></div>'
+  var s = '<div class="page-head"><div><h1>🎨 Design Studio</h1><p class="sub">Ready-made template chuno, colour / font / layout / header size / logo size fine-tune karo, nayi divider lines aur custom text add karo aur kisi bhi item ko drag karke move karo — sab live preview aur sabhi documents (estimate, GST invoice, simple bill) par turant lagta hai. Changes auto-save hote hain.</p></div>'
         + '<div class="row-actions"><a class="btn secondary" href="#/estimates">▤ Estimates</a><a class="btn secondary" href="#/bills">₹ Bills</a><button type="button" class="btn secondary" id="ds-moveBtn" onclick="jumpToMove()" title="Preview mein koi bhi item drag karke move karo">↔ Move items</button><button type="button" class="btn secondary" onclick="resetDesign()">↺ Reset to default</button><button type="button" class="btn primary" onclick="saveDesignNow()">💾 Save</button></div></div>';
   s += '<div class="design-grid"><div class="design-panel">';
   // 0 — ready-made templates (choose full format in one click)
@@ -2092,6 +2261,8 @@ function viewDesign(){
      + '<p class="ds-note"><b>Title colour</b> estimate / simple bill ke title aur GST invoice ke "GST INVOICE" heading par lagta hai; <b>Footer colour</b> neeche ki footer lines par (GST invoice ki signatory/footer row sameth). <b>↺ Default</b> se theme ka original colour wapas. Banner header me title white rehta hai.</p></div>';
   // 3b — custom text lines (extra text anywhere in the format)
   s += designTextsCardHtml(d);
+  // 3c — divider lines (add new horizontal lines anywhere in the format)
+  s += designLinesCardHtml(d);
   // 4 — move items (drag & drop in live preview; har visual item alag)
   var mvN = mvMovedCount(d);
   s += '<div class="card"><h2>↔️ Move items (drag &amp; drop)</h2>'
@@ -2102,11 +2273,12 @@ function viewDesign(){
   // 5 — logo & watermark
   s += '<div class="card"><h2>🖋 Logo &amp; watermark</h2>'
      + '<label class="chk"><input type="checkbox" data-k="showLogo"'+(d.showLogo?' checked':'')+' onchange="toggleDesign(this)"> Show business logo on documents</label>'
+     + '<label class="slider-row"><span>Logo size</span><input type="range" min="40" max="250" step="5" id="ds-logoSize" data-k="logoSize" value="'+d.logoSize+'" oninput="slideDesign(this)"><output id="ds-logoSizeVal">'+d.logoSize+'%</output></label>'
      + '<label class="chk"><input type="checkbox" data-k="showWatermark"'+(d.showWatermark?' checked':'')+' onchange="toggleDesign(this)"> Logo watermark on estimate</label>'
-     + '<label class="slider-row"><span>Opacity</span><input type="range" min="4" max="40" step="1" id="ds-wmOpacity" data-k="wmOpacity" value="'+d.wmOpacity+'" oninput="slideDesign(this)"><output id="ds-wmOpVal">'+d.wmOpacity+'%</output></label>'
-     + '<label class="slider-row"><span>Size</span><input type="range" min="35" max="85" step="1" id="ds-wmSize" data-k="wmSize" value="'+d.wmSize+'" oninput="slideDesign(this)"><output id="ds-wmSizeVal">'+d.wmSize+'%</output></label>'
+     + '<label class="slider-row"><span>Watermark opacity</span><input type="range" min="4" max="40" step="1" id="ds-wmOpacity" data-k="wmOpacity" value="'+d.wmOpacity+'" oninput="slideDesign(this)"><output id="ds-wmOpVal">'+d.wmOpacity+'%</output></label>'
+     + '<label class="slider-row"><span>Watermark size</span><input type="range" min="35" max="85" step="1" id="ds-wmSize" data-k="wmSize" value="'+d.wmSize+'" oninput="slideDesign(this)"><output id="ds-wmSizeVal">'+d.wmSize+'%</output></label>'
      + '<label class="chk"><input type="checkbox" data-k="wmBills"'+(d.wmBills?' checked':'')+' onchange="toggleDesign(this)"> Watermark on bills too (GST + Simple)</label>'
-     + '<p class="ds-note">Watermark halka (transparent) rehta hai taaki rates/amounts saaf padhe ja sakein. Business logo upar Business Profile se badal sakte ho.</p></div>';
+     + '<p class="ds-note"><b>Logo size</b> se header wala business logo chhota-bada hota hai (estimate, simple bill aur GST invoice — 100% default; header size se bhi scale hota hai). Business logo Business Profile se upload/change hota hai. <b>Watermark</b> halka (transparent) rehta hai taaki rates/amounts saaf padhe ja sakein.</p></div>';
   s += '</div>';
   // preview column
   var tabs = [["estimate","Estimate"],["gst","GST Invoice"],["simple","Simple Bill"]];
@@ -2238,7 +2410,7 @@ function viewEstimateDoc(e){
   s += docOpen("estimate")
      + watermarkHtml(dz, "estimate")
      + docHeadHtml(dz, dz.titleEst||"Estimate", stamp)
-     + customTextsHtml(dz, "estimate", "top")
+     + customLinesHtml(dz, "estimate", "top") + customTextsHtml(dz, "estimate", "top")
      + '<div class="doc-meta"><div><h4'+mvStyle(dz,"infoLabel")+'>Estimate</h4>'
      + '<p'+mvStyle(dz,"infoNo")+'><b>'+esc(e.number)+' · Ver. '+e.version+'</b></p>'
      + '<p'+mvStyle(dz,"infoIssue")+'>Issue date: '+fmtDate(e.issueDate)+'</p>'
@@ -2251,11 +2423,11 @@ function viewEstimateDoc(e){
      + '<p'+mvStyle(dz,"eventName")+'><b>'+esc(e.eventName)+'</b></p>'
      + '<p'+mvStyle(dz,"eventVenue")+'>'+esc(e.venue||"")+'</p>'
      + '<p'+mvStyle(dz,"eventDates")+'>'+fmtDateShort(e.startDate)+' – '+fmtDateShort(e.endDate)+' ('+inclusiveDays(e.startDate,e.endDate)+' day'+(inclusiveDays(e.startDate,e.endDate)===1?"":"s")+')</p></div></div>'
-     + customTextsHtml(dz, "estimate", "mid")
+     + customLinesHtml(dz, "estimate", "mid") + customTextsHtml(dz, "estimate", "mid")
      + docItemsTable(e.items, dz, "est")
      + docTotalsHtml(sub,disc,total,totalLabel,dz)
      + (e.notes?'<div class="terms"'+mvStyle(dz,"estTerms")+'><b>Terms</b>\n'+esc(e.notes)+'</div>':"")
-     + customTextsHtml(dz, "estimate", "bottom")
+     + customLinesHtml(dz, "estimate", "bottom") + customTextsHtml(dz, "estimate", "bottom")
      + '<div class="doc-foot"><span'+mvStyle(dz,"foot1")+'>'+esc(e.number)+' · Ver. '+e.version+' · '+fmtDate(e.issueDate)+'</span><span'+mvStyle(dz,"foot2")+'>'+esc(dz.footer||"Thank you for your business!")+'</span></div>'
      + '</div>';
   return s;
@@ -2412,7 +2584,7 @@ function simpleBillDocHtml(bill, received, balance, status){
   var dz = designOf();
   var s = docOpen("bill") + watermarkHtml(dz, "bill")
      + docHeadHtml(dz, dz.titleBill||"Bill", '<span class="stamp'+stampCls+'">'+stampTxt+'</span>')
-     + customTextsHtml(dz, "simple", "top")
+     + customLinesHtml(dz, "simple", "top") + customTextsHtml(dz, "simple", "top")
      + '<div class="doc-meta"><div><h4'+mvStyle(dz,"infoLabel")+'>Bill</h4>'
      + '<p'+mvStyle(dz,"infoNo")+'><b>'+esc(bill.number)+'</b></p>'
      + '<p'+mvStyle(dz,"infoIssue")+'>Issue date: '+fmtDate(bill.issueDate)+'</p>'
@@ -2426,7 +2598,7 @@ function simpleBillDocHtml(bill, received, balance, status){
      + '<p'+mvStyle(dz,"eventName")+'><b>'+esc(bill.eventName)+'</b></p>'
      + '<p'+mvStyle(dz,"eventVenue")+'>'+esc(bill.venue||"")+'</p>'
      + '<p'+mvStyle(dz,"eventDates")+'>'+fmtDateShort(bill.startDate)+' – '+fmtDateShort(bill.endDate)+'</p></div></div>'
-     + customTextsHtml(dz, "simple", "mid")
+     + customLinesHtml(dz, "simple", "mid") + customTextsHtml(dz, "simple", "mid")
      + docItemsTable(bill.items, dz, "bill")
      + '<div class="totals-doc"><div class="line"'+mvStyle(dz,"totSubtotal")+'><span>Subtotal</span><span>'+money(sub)+'</span></div>'
      + (disc<0
@@ -2443,7 +2615,7 @@ function simpleBillDocHtml(bill, received, balance, status){
     s += '</tbody></table>';
   }
   s += (bill.notes?'<div class="terms"'+mvStyle(dz,"billTerms")+'><b>Terms</b>\n'+esc(bill.notes)+'</div>':"")
-     + customTextsHtml(dz, "simple", "bottom")
+     + customLinesHtml(dz, "simple", "bottom") + customTextsHtml(dz, "simple", "bottom")
      + '<div class="doc-foot"><span'+mvStyle(dz,"foot1")+'>'+esc(bill.number)+' · from '+esc(bill.estimateNumber)+' Ver. '+bill.version+'</span><span'+mvStyle(dz,"foot2")+'>'+esc(dz.footer||"Thank you for your business!")+'</span></div></div>';
   return s;
 }
@@ -2475,7 +2647,7 @@ function gstBillDocHtml(bill, received, balance, status){
     + '<span'+mvStyle(dz,"gstGstin")+'>'+(b.gstin?'GSTIN/UIN: '+esc(b.gstin):"")+'</span>'
     + '<span'+mvStyle(dz,"gstEmail")+'>'+(b.email?'✉ E-Mail: '+esc(b.email):"")+'</span></div>'
     + '</div>'
-    + customTextsHtml(dz, "gst", "top")
+    + customLinesHtml(dz, "gst", "top") + customTextsHtml(dz, "gst", "top")
     + '<div class="gst-cols"><div class="gst-sec" style="max-width:55%"><h4'+mvStyle(dz,"gstBuyerLabel")+'>Buyer (Bill to)</h4>'
     + '<p'+mvStyle(dz,"gstBuyerName")+'><b>'+esc(bill.customerName)+'</b></p>'
     + (bill.customerAddress?'<p'+mvStyle(dz,"gstBuyerAddr")+'>'+esc(bill.customerAddress)+'</p>':"")
@@ -2492,7 +2664,7 @@ function gstBillDocHtml(bill, received, balance, status){
     + '<div><p'+mvStyle(dz,"gstMetaRecvPlace")+'>Place of receipt by shipper:</p><p'+mvStyle(dz,"gstMetaLoadPort")+'>City/Port of Loading:</p><p'+mvStyle(dz,"gstMetaVessel")+'>Vessel/Flight No.:</p><p'+mvStyle(dz,"gstMetaDischPort")+'>City/Port of Discharge:</p></div></div>';
   // Items table — header bar, har item row, har package sub-row, tax rows, round-off, total: sab alag draggable
   var gstPkgSeq = { n:0 }, taxLineN = 0, payLineN = 0;
-  s += customTextsHtml(dz, "gst", "mid")
+  s += customLinesHtml(dz, "gst", "mid") + customTextsHtml(dz, "gst", "mid")
      + '<table class="gst-table"><colgroup><col style="width:4%"><col style="width:33%"><col style="width:10%"><col style="width:7%"><col style="width:9%"><col style="width:11%"><col style="width:11%"><col style="width:6%"><col style="width:12%"></colgroup>'
      + '<thead><tr'+mvStyle(dz,"gstTblHead")+'><th>Sl<br>No.</th><th>Description of Goods</th><th>HSN/SAC</th><th>GST<br>Rate</th><th class="num">Quantity</th><th class="num">Rate<br>(Incl. of Tax)</th><th class="num">Rate</th><th>per</th><th class="num">Amount</th></tr></thead><tbody>';
   G.lines.forEach(function(L,idx){
@@ -2563,7 +2735,7 @@ function gstBillDocHtml(bill, received, balance, status){
      + (bill.notes?'<p'+mvStyle(dz,"gstDeclNotes","white-space:pre-line;margin-top:8px")+'>'+esc(bill.notes)+'</p>':"") + '</div>'
      + '<div class="gst-sec" style="text-align:right"><p'+mvStyle(dz,"gstSignFor")+'>for '+esc(b.name||"")+'</p><p'+mvStyle(dz,"gstSignAuth","margin-top:44px")+'>Authorised Signatory</p></div></div>'
      + '<div class="gst-sign"><span'+mvStyle(dz,"gstFootSeal")+'>Customer\'s Seal and Signature</span><span'+mvStyle(dz,"gstFootCg","color:var(--foot-col,#555)")+'>This is a Computer Generated Invoice</span><span'+mvStyle(dz,"gstFootRef")+'>'+esc(bill.number)+' · '+esc(bill.estimateNumber)+' Ver. '+bill.version+'</span></div>'
-     + customTextsHtml(dz, "gst", "bottom")
+     + customLinesHtml(dz, "gst", "bottom") + customTextsHtml(dz, "gst", "bottom")
      + '</div></div>';
   return s;
 }
