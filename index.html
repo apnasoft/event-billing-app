@@ -588,9 +588,13 @@ body.mv-dragging, body.mv-dragging *{cursor:grabbing !important}
   .doc{padding:24px 18px}
   .design-stage{padding:10px}
   .design-stage .doc{padding:24px 18px}
+  .kv{grid-template-columns:120px 1fr}
+}
+/* Header (business block left, title + status stamp right) sirf bahut chhoti screen par stack hota hai;
+   900px tak stacked karne se normal laptop/desktop preview me bhi "Estimate + Sent" left aa jaata tha. */
+@media(max-width:560px){
   .doc-head{flex-direction:column}
   .doc-type{text-align:left}
-  .kv{grid-template-columns:120px 1fr}
 }
 /* Single-page print fit: off-screen measurement clone (sirf height naapne ke liye; screen par kabhi dikhta nahi).
    .pf-measure par wahi rules lagte hain jo print page (703px wide) par @media(max-width:900px) se lagte hain. */
