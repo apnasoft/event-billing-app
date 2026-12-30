@@ -1,8 +1,8 @@
 # Event Billing — Estimate & Bill
 
-Single-file web app for event business owners: catalog & rate list, estimate builder, packages, GST invoice & simple bill PDFs, payments tracking, and a Design Studio to customise the document look.
+Web app for event business owners: catalog & rate list, estimate builder, packages, GST invoice & simple bill PDFs, payments tracking, and a Design Studio to customise the document look.
 
-Everything runs offline in the browser — data is stored in `localStorage` (single owner, no backend). Currency: INR (₹).
+Frontend is a single `index.html`; **all data is stored in a SQLite database** through a small zero-dependency Python server (`server.py` + `db.py` + `schema.sql`). Single owner, no login, works fully offline. Currency: INR (₹).
 
 ## Features
 
@@ -17,21 +17,57 @@ Everything runs offline in the browser — data is stored in `localStorage` (sin
 - **PDF** — browser print (A4) with automatic **single-page fit** (long estimates, simple bills and GST invoices automatically scale down at print time to fit neatly on one A4 page, keeping the watermark centered). Turn on "Background graphics" in the print dialog for colours/watermarks.
 - **Themes** — Light / Dark / Night / Vivid for the app UI; documents always print as white paper.
 
-## Run
+## Run (SQLite server — recommended)
 
-Open `index.html` directly in a browser, or serve the folder:
+Requires only **Python 3.8+** (standard library; koi `pip install` nahi).
 
 ```bash
-python -m http.server 8765
-# then open http://localhost:8765/index.html
+python server.py
+# http://localhost:8765/index.html khud khul jayega
+```
+
+Windows par `start.bat` double-click bhi kar sakte ho. Options: `python server.py --port 9000`, `--host 0.0.0.0` (LAN/phone), `--no-browser`, `--db path`.
+
+- Pehli baar khali DB ke saath: browser me pehle se pada data (localStorage) automatically SQLite me migrate ho jaata hai.
+- Uske baad har save SQLite (`data/event_billing.db`) me jaata hai; har save se pehle DB ka backup `data/backups/` me banta hai (last 20). localStorage sirf mirror/offline fallback rehta hai.
+- Sample data se start karna ho: `python server.py --seed-from data/sample-eventBilling-v1.json`.
+- `index.html` direct kholo (`file://`) ya purana `python -m http.server 8765` chalao to app pehle ki tarah localStorage par chalti hai (sidebar me "Offline mode" dikhega).
+
+### Storage: SQLite
+
+`data/event_billing.db` — tables: `business`, `design` (1 row each), `catalog_items`, `customers`, `estimates` + `estimate_items`, `bills` + `bill_items` + `payments`, `meta` (nextEst/nextBill, migration flags, revision). Har table me `extra_json` bhi hai taaki naya field bina schema change ke round-trip ho. Schema: `schema.sql`.
+
+### REST API (`server.py`)
+
+| Method | Path | Kaam |
+| --- | --- | --- |
+| GET | `/api/health` | server + DB status, row counts |
+| GET | `/api/state` | poora state + `revision`, `updatedAt` |
+| PUT / POST | `/api/state` | `{state, baseRevision}` save; purana `baseRevision` ho to `409` + latest state (doosre tab se conflict) |
+| DELETE | `/api/state` | sab data clear (backup ke baad) |
+| GET | `/api/export` | JSON backup download |
+| POST | `/api/import` | JSON state import (backup ke baad replace) |
+| GET | `/api/estimates[/<id>]`, `/api/bills[/<id>]`, `/api/catalog`, `/api/customers` | read-only normalized data |
+
+### Tests
+
+```bash
+python -m unittest discover -s tests -v   # db + API tests (stdlib unittest)
 ```
 
 ## Files
 
-- `index.html` — the complete app (HTML + CSS + JS, watermark logo embedded as data URI, offline pure-JS QR generator for Instagram QR).
+- `index.html` — the complete frontend (HTML + CSS + JS, localStorage mirror + SQLite API sync, watermark logo embedded as data URI, offline pure-JS QR generator for Instagram QR).
+- `server.py` — local server: static app + JSON API (`ThreadingHTTPServer`, stdlib only).
+- `db.py` — SQLite layer: normalized tables ↔ app state, revisions/conflicts, backups.
+- `schema.sql` — SQLite schema.
+- `start.bat` — Windows one-click start (`python server.py`).
+- `tests/` — `test_db.py`, `test_server.py`.
 - `assets/watermark-logo.webp` (plus `.png` and original `.jpg`) — source copies of the estimate watermark logo.
+- `data/sample-eventBilling-v1.json` — sample data (`--seed-from` ke liye). Real DB (`data/event_billing.db`, `data/backups/`) git me commit nahi hoti.
 
 ## Notes
 
-- State is stored under the `eventBilling.v1` key in `localStorage`. Use **Business Profile → Reset all data** to restore the demo set.
+- Data SQLite me: `data/event_billing.db`. **Business Profile → Data** se JSON backup download ya demo reset.
+- Do tabs me kaam karne par: jo pehle save karega uska data rahega; doosra tab latest server state load kar lega (purana local edit `eventBilling.v1.backup` me safe rehta hai).
 - Demo seed includes sample catalog items, packages, estimates and a bill with an advance payment.

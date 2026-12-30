@@ -110,6 +110,12 @@ input,select,textarea{font:inherit;color:var(--ink)}
 .theme-opt:focus-visible{outline:3px solid rgba(124,108,240,.55);outline-offset:2px}
 .side-foot{padding:14px 18px;border-top:1px solid var(--side-line);font-size:12px;color:var(--side-muted)}
 .side-foot b{color:var(--side-strong);display:block;font-size:13px}
+.sync-line{display:flex;align-items:flex-start;gap:6px;margin-top:6px;line-height:1.35}
+.sync-line i{flex:none;width:7px;height:7px;border-radius:50%;margin-top:4px;background:var(--side-muted)}
+.sync-line.on i{background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.18)}
+.sync-line.busy i{background:#f59e0b}
+.sync-line.err i{background:#ef4444}
+.sync-line span{min-width:0}
 /* ---------- Main ---------- */
 .main{flex:1;min-width:0;padding:26px 30px 60px;max-width:1180px;margin:0 auto;width:100%}
 h1{font-size:24px;margin:0 0 4px}
@@ -655,7 +661,7 @@ body.mv-dragging, body.mv-dragging *{cursor:grabbing !important}
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="theme-pick" id="themePick"></div>
-    <div class="side-foot"><b id="sideOwner">Owner</b><span>Single-owner MVP · INR (₹)<br>Data saved in this browser</span></div>
+    <div class="side-foot"><b id="sideOwner">Owner</b><span>Single-owner MVP · INR (₹)<br>Data saved in this browser</span><div class="sync-line off" id="syncStatus"><i></i><span>Storage check ho raha hai…</span></div></div>
   </aside>
   <main class="main" id="app"></main>
 </div>
@@ -904,13 +910,17 @@ function componentsText(it){
     return c.name + q + d;
   }).join(" · ");
 }
-function load(){
-  try{ var raw = localStorage.getItem(KEY); if(raw){ state = JSON.parse(raw); } }catch(e){}
-  if(!state || !state.business){ state = seed(); state.design = JSON.parse(JSON.stringify(DEFAULT_DESIGN)); save(); return; }
-  if(!state.design) state.design = JSON.parse(JSON.stringify(DEFAULT_DESIGN)); // Design Studio defaults (purane data ke liye)
+function normalizeState(s){
+  if(!s || typeof s !== "object" || !s.business) return null;
+  if(!s.design || typeof s.design !== "object") s.design = JSON.parse(JSON.stringify(DEFAULT_DESIGN));
+  ["catalog","customers","estimates","bills"].forEach(function(k){ if(!Array.isArray(s[k])) s[k] = []; });
+  return s;
+}
+function applyMigrations(){
+  var changed = false;
   // Migration (one-time): data saved before Package feature existed -> add sample package once.
   if(!state._pkgMigrated){
-    state._pkgMigrated = true;
+    state._pkgMigrated = true; changed = true;
     var hasPkg = (state.catalog||[]).some(function(c){ return c.basis==="package"; });
     if(!hasPkg){
       var byName = function(n){ return state.catalog.find(function(c){ return c.name===n; }); };
@@ -923,24 +933,159 @@ function load(){
         state.catalog.push({ id:uid(), name:"Wedding Silver Package", category:"Package", unit:"package", basis:"package", rate:8499, active:true, hsn:"", gstRate:18, components:comps });
       }
     }
-    save();
   }
   // Migration (one-time): purane data mein Bills page khali na dikhe -> demo accepted estimate + bill add karo (sirf jab koi bill na ho).
   if(!state._billDemoMigrated){
-    state._billDemoMigrated = true;
+    state._billDemoMigrated = true; changed = true;
     if(!(state.bills||[]).length){ addDemoAcceptedBill(state, true); }
-    save();
   }
+  return changed;
+}
+function load(){
+  try{ var raw = localStorage.getItem(KEY); if(raw){ state = JSON.parse(raw); } }catch(e){}
+  if(!normalizeState(state)){ state = seed(); state.design = JSON.parse(JSON.stringify(DEFAULT_DESIGN)); save(); return; }
+  if(applyMigrations()) save(); // Design Studio defaults purane data ke liye normalizeState me hi lag jaate hain
 }
 function save(){
   try{ localStorage.setItem(KEY, JSON.stringify(state)); }
   catch(e){
-    if(!save._warned){
+    if(!save._warned && !SERVER.active){
       save._warned = true;
       try{ toast("⚠ Browser storage full — changes save nahi hue. Logo chhota karo ya purane drafts delete karo."); }catch(_){}
     }
   }
+  if(SERVER.active) serverQueueSave();
 }
+
+/* ============================== SQLite server sync ==============================
+   App jab http(s) server se khulti hai (python server.py), saara data SQLite DB me
+   save hota hai (PUT api/state). Server na mile ya file:// se kholo to app pehle ki
+   tarah localStorage par chalti hai. localStorage mirror + backup bana rehta hai. */
+var SERVER = { active:false, rev:0, saving:false, pending:false, timer:null, retryTimer:null, dirty:false, errShown:false };
+
+function serverOrigin(){
+  try{ return /^https?:$/.test(location.protocol) && typeof fetch === "function"; }catch(e){ return false; }
+}
+function stableStringify(v){
+  if(v === null || typeof v !== "object") return JSON.stringify(v);
+  if(Object.prototype.toString.call(v) === "[object Array]") return "[" + v.map(stableStringify).join(",") + "]";
+  return "{" + Object.keys(v).sort().map(function(k){ return JSON.stringify(k) + ":" + stableStringify(v[k]); }).join(",") + "}";
+}
+function sameStateData(a, b){
+  try{ return stableStringify(a) === stableStringify(b); }catch(e){ return false; }
+}
+function setSyncBadge(mode){
+  var el = document.getElementById("syncStatus");
+  if(!el) return;
+  var tips = {
+    ok:    ["on",  "SQLite connected · server par save ho raha hai"],
+    saving:["busy","Saving to SQLite…"],
+    err:   ["err", "Server save nahi hua — retry ho raha hai"],
+    local: ["off", "Offline mode — data sirf browser me (localStorage)"]
+  };
+  var t = tips[mode] || tips.local;
+  el.className = "sync-line " + t[0];
+  el.innerHTML = "<i></i><span>" + esc(t[1]) + "</span>";
+}
+function serverAdopt(res){
+  SERVER.active = true;
+  SERVER.rev = res.revision || 0;
+  if(!res.state) return false;
+  var incoming = normalizeState(res.state);
+  if(!incoming) return false;
+  // purana local data alag tha to overwrite se pehle backup rakh do
+  try{
+    var rawLocal = localStorage.getItem(KEY);
+    if(rawLocal && !sameStateData(JSON.parse(rawLocal), incoming)) localStorage.setItem(KEY + ".backup", rawLocal);
+  }catch(e){}
+  state = incoming;
+  try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+  return true;
+}
+function serverLoad(){
+  if(!serverOrigin()){ setSyncBadge("local"); return; }
+  setSyncBadge("saving");
+  fetch("api/state", { headers:{Accept:"application/json"}, cache:"no-store" })
+    .then(function(r){ if(!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(function(res){
+      if(!res.initialized || !res.state){
+        // Pehli baar: browser ke maujooda data ko SQLite me le jao (migration)
+        SERVER.active = true; SERVER.rev = res.revision || 0;
+        serverPush(true, function(ok){ if(ok) toast("Data SQLite database me save ho gaya ✓"); });
+        return;
+      }
+      serverAdopt(res);
+      setSyncBadge("ok");
+      render();
+      if(applyMigrations()) serverQueueSave();
+    })
+    .catch(function(){
+      SERVER.active = false;
+      setSyncBadge("local");
+    });
+}
+function serverQueueSave(){
+  if(!SERVER.active) return;
+  SERVER.dirty = true;
+  if(SERVER.timer) clearTimeout(SERVER.timer);
+  SERVER.timer = setTimeout(function(){ SERVER.timer = null; if(SERVER.active) serverPush(false); }, 250);
+}
+function serverPush(initial, cb){
+  if(!SERVER.active) return;
+  if(SERVER.saving){ SERVER.pending = true; return; }
+  if(SERVER.timer){ clearTimeout(SERVER.timer); SERVER.timer = null; }
+  SERVER.saving = true; SERVER.dirty = false;
+  setSyncBadge("saving");
+  var body = JSON.stringify({ state: state, baseRevision: initial ? 0 : SERVER.rev });
+  var opts = { method:"PUT", headers:{"Content-Type":"application/json"}, body: body };
+  if(body.length < 60000) opts.keepalive = true; // tab band hone par bhi request ja sake
+  fetch("api/state", opts)
+    .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ return { status:r.status, j:j }; }); })
+    .then(function(res){
+      SERVER.saving = false;
+      if(res.status === 200 && res.j && res.j.ok){
+        SERVER.rev = res.j.revision;
+        SERVER.errShown = false;
+        setSyncBadge("ok");
+        if(cb) cb(true);
+        if(SERVER.pending || SERVER.dirty) serverQueueSave();
+        return;
+      }
+      if(res.status === 409 && res.j && res.j.state){
+        // Kisi doosre tab ne pehle save kiya -> server ka latest state le lo
+        serverAdopt(res.j);
+        SERVER.pending = false; SERVER.dirty = false;
+        setSyncBadge("ok");
+        toast("Data kisi doosre tab se update hua tha — latest load kar liya ✓");
+        render();
+        if(cb) cb(false);
+        return;
+      }
+      throw new Error("HTTP " + res.status);
+    })
+    .catch(function(){
+      SERVER.saving = false; SERVER.dirty = true;
+      setSyncBadge("err");
+      if(!SERVER.errShown){ SERVER.errShown = true; try{ toast("⚠ SQLite save nahi hua — data browser me safe hai, auto retry ho raha hai"); }catch(e){} }
+      if(cb) cb(false);
+      if(!SERVER.retryTimer) SERVER.retryTimer = setTimeout(function(){
+        SERVER.retryTimer = null;
+        if(SERVER.active && SERVER.dirty && !SERVER.saving) serverPush(false);
+      }, 4000);
+    });
+}
+// Page band/background hote waqt pending change turant bhej do
+function serverFlush(){
+  if(!SERVER.active || !SERVER.dirty || SERVER.saving || !serverOrigin()) return;
+  try{
+    var body = JSON.stringify({ state: state, baseRevision: SERVER.rev });
+    if(body.length >= 60000) return;
+    SERVER.dirty = false;
+    fetch("api/state", { method:"PUT", headers:{"Content-Type":"application/json"}, body: body, keepalive:true });
+  }catch(e){}
+}
+window.addEventListener("pagehide", serverFlush);
+document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "hidden") serverFlush(); });
 
 /* ============================== Pricing ============================== */
 function basisLabel(it){
@@ -3846,8 +3991,13 @@ function viewSettings(){
      + '<div class="field"><label>Logo <span class="hint">(optional, shown on PDFs &amp; sidebar)</span></label><input type="file" accept="image/*" onchange="loadLogo(this)"><div id="logoPreview" style="margin-top:8px">'+(b.logo?'<img src="'+b.logo+'" style="max-height:52px;border:1px solid var(--line);border-radius:8px;padding:4px"> <button class="btn small danger-ghost" onclick="removeLogo()">Remove logo</button>':"")+'</div></div>'
      + '<div class="field"><label>Default terms on estimates</label><textarea id="biz-terms" rows="5">'+esc(b.terms||"")+'</textarea></div>'
      + '</div><div class="row-actions"><button class="btn" onclick="saveBusiness()">Save profile</button></div></div>';
-  s += '<div class="card"><h2>Data</h2><p class="muted">Everything is stored only in this browser (localStorage). Clearing browser data will remove it. Export a PDF for every estimate/bill you need to keep.</p>'
-     + '<div class="row-actions"><button class="btn danger-ghost" onclick="resetData()">Reset demo data</button></div></div>';
+  if(SERVER.active){
+    s += '<div class="card"><h2>Data</h2><p class="muted">Saara data server ke SQLite database (<code>data/event_billing.db</code>) me save hota hai — browser cache clear karne se bhi safe rehta hai. Har save par database ka backup bhi banta hai.</p>'
+       + '<div class="row-actions"><a class="btn" href="api/export" download>Download JSON backup</a> <button class="btn danger-ghost" onclick="resetData()">Reset demo data</button></div></div>';
+  } else {
+    s += '<div class="card"><h2>Data</h2><p class="muted">Everything is stored only in this browser (localStorage). Clearing browser data will remove it. Export a PDF for every estimate/bill you need to keep. Server (python server.py) se kholne par data SQLite database me save hota hai.</p>'
+       + '<div class="row-actions"><button class="btn danger-ghost" onclick="resetData()">Reset demo data</button></div></div>';
+  }
   return s;
 }
 function saveBusiness(){
@@ -3906,8 +4056,8 @@ function loadLogo(input){
 function removeLogo(){ state.business.logo=""; save(); toast("Logo removed."); render(); }
 function resetData(){
   if(!confirm("Reset ALL data (catalog, estimates, bills) back to the demo set?")) return;
-  localStorage.removeItem(KEY);
-  state = seed(); save(); draftEst=null; catForm=null; custForm=null;
+  try{ localStorage.removeItem(KEY); }catch(e){}
+  state = seed(); state.design = JSON.parse(JSON.stringify(DEFAULT_DESIGN)); save(); draftEst=null; catForm=null; custForm=null;
   toast("Demo data restored."); go("#/");
 }
 
@@ -3928,6 +4078,7 @@ window.addEventListener("beforeprint", function(){
 // Print dialog band hone ke baad temporary zoom/watermark hata do (screen par kuch na badle).
 window.addEventListener("afterprint", function(){ try{ clearPrintFit(); }catch(e){} });
 render();
+serverLoad(); // http(s) par SQLite server se state sync karo (file:// par localStorage hi rehta hai)
 </script>
 </body>
 </html>
