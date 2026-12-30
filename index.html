@@ -595,8 +595,8 @@ body.mv-dragging, body.mv-dragging *{cursor:grabbing !important}
 /* Single-page print fit: off-screen measurement clone (sirf height naapne ke liye; screen par kabhi dikhta nahi).
    .pf-measure par wahi rules lagte hain jo print page (703px wide) par @media(max-width:900px) se lagte hain. */
 .pf-measure-wrap{position:absolute !important;left:-100000px !important;top:0 !important;height:0;overflow:visible;visibility:hidden !important;pointer-events:none !important;margin:0 !important;padding:0 !important}
-.pf-measure .doc-head{flex-direction:column}
-.pf-measure .doc-type{text-align:left}
+.pf-measure .doc-head{flex-direction:row}
+.pf-measure .doc-type{text-align:right}
 .pf-measure .kv{grid-template-columns:120px 1fr}
 @media print{
   html,body{background:#fff !important;background-image:none !important}
@@ -604,6 +604,10 @@ body.mv-dragging, body.mv-dragging *{cursor:grabbing !important}
   .main{padding:0;max-width:none;margin:0}
   .wrap{display:block}
   .doc{border:none;box-shadow:none;border-radius:0;max-width:none;padding:10mm 4mm;overflow:visible}
+  /* Print par bhi desktop header layout rakho: title + status stamp seedha right side par.
+     (A4 page width 703px @media(max-width:900px) ko trigger karti hai, jisse header stack ho kar left ho jaata tha.) */
+  .doc-head{flex-direction:row}
+  .doc-type{text-align:right}
   #printDoc{zoom:var(--print-zoom,1)} /* fit-to-one-page scale: JS print se pehle set karta hai (default 1) */
   /* Zoom ke andar fixed watermark page-center se hat jaata hai — tab doc ka watermark hide karke
      body-level page watermark print karte hain (preparePrintFit banata hai). */
