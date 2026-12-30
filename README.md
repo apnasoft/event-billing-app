@@ -55,6 +55,36 @@ Windows par `start.bat` double-click bhi kar sakte ho. Options: `python server.p
 python -m unittest discover -s tests -v   # db + API tests (stdlib unittest)
 ```
 
+## Deploy on Vercel (cloud, Vercel Blob storage)
+
+Live app: **https://event-billing-app.vercel.app** (team `sonutech`).
+
+Serverless function ke paas disk nahi hoti, isliye cloud par SQLite ki jagah wahi app state **Vercel Blob** (private store) me ek JSON document ke roop me rehta hai. Frontend ka API contract bilkul same hai, koi code change nahi:
+
+- `api/index.py` — ek hi serverless function (Python stdlib only). `vercel.json` ke rewrites `/api/state`, `/api/health`, `/api/export`, `/api/import` ko `/api/index?route=...` par bhejte hain.
+- Blob layout: `event-billing/state.json` = `{revision, updatedAt, state}`, aur `event-billing/backups/<revision:012d>-<timestamp>.json` (har save par, last 20 rakhe jaate hain).
+- Concurrency: Blob ETag (`x-if-match`) + monotonic `revision` — purana `baseRevision` aaye to `409` + latest state, bilkul local server jaisa.
+- Store private hai, isliye har request (content read included) `Authorization: Bearer $BLOB_READ_WRITE_TOKEN` ke saath jaati hai.
+
+### Deploy kaise karein
+
+```bash
+vercel link                 # project se link (ya naya project)
+vercel storage create event-billing-state --type blob --access private
+vercel storage connect event-billing-state --yes   # project me env vars add karta hai
+vercel deploy --prod
+```
+
+Required env vars (storage connect khud set karta hai): `BLOB_READ_WRITE_TOKEN`, `BLOB_STORE_ID`. Optional: `BLOB_STATE_PREFIX` (default `event-billing`, tests ise badalte hain).
+
+Cloud tests (mock Blob API, koi network nahi):
+
+```bash
+python -m unittest tests.test_cloud -v
+```
+
+`.vercelignore` ki wajah se sirf `index.html`, `assets/` aur `api/` upload hote hain — local server, tests aur asli DB (`data/`) kabhi cloud par nahi jaate.
+
 ## Files
 
 - `index.html` — the complete frontend (HTML + CSS + JS, localStorage mirror + SQLite API sync, watermark logo embedded as data URI, offline pure-JS QR generator for Instagram QR).
@@ -62,7 +92,8 @@ python -m unittest discover -s tests -v   # db + API tests (stdlib unittest)
 - `db.py` — SQLite layer: normalized tables ↔ app state, revisions/conflicts, backups.
 - `schema.sql` — SQLite schema.
 - `start.bat` — Windows one-click start (`python server.py`).
-- `tests/` — `test_db.py`, `test_server.py`.
+- `api/index.py` — Vercel serverless API (Vercel Blob cloud storage, same contract as `server.py`); `vercel.json` rewrites + `.vercelignore` upload rules.
+- `tests/` — `test_db.py`, `test_server.py`, `test_cloud.py`.
 - `assets/watermark-logo.webp` (plus `.png` and original `.jpg`) — source copies of the estimate watermark logo.
 - `data/sample-eventBilling-v1.json` — sample data (`--seed-from` ke liye). Real DB (`data/event_billing.db`, `data/backups/`) git me commit nahi hoti.
 
