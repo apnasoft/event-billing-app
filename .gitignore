@@ -18,3 +18,6 @@ data/backups/
 # Auth DB (ab data/auth.db me — data/*.db pattern cover karta hai; root wale legacy copies bhi)
 auth.db
 auth.db-*
+
+.vercel
+.env*

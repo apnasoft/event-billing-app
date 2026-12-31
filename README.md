@@ -2,7 +2,18 @@
 
 Web app for event business owners: catalog & rate list, estimate builder, packages, GST invoice & simple bill PDFs, payments tracking, and a Design Studio to customise the document look.
 
-Frontend is a single `index.html`; **all data is stored in a SQLite database** through a small zero-dependency Python server (`server.py` + `db.py` + `schema.sql`). Single owner, no login, works fully offline. Currency: INR (₹).
+Frontend is a single `index.html`; locally **all data is stored in a SQLite database** through a small zero-dependency Python server (`server.py` + `db.py` + `schema.sql`). Works fully offline. Currency: INR (₹).
+
+## Live (cloud) deployment — Vercel
+
+**Live app:** https://event-billing-app-ten.vercel.app (login page: `/login.html`)
+
+- Static frontend served by Vercel CDN + one Python serverless function `api/index.py` (stdlib only, same REST contract as `server.py`).
+- Serverless has no persistent disk, so cloud mode keeps app data in a **private Vercel Blob** store as JSON documents: shared state for `admin`/`manager`, separate state per `user` role, immutable versions (no stale CDN reads) and last 10 backups. Auth data (users, sessions, login attempts) also lives in Blob.
+- Login/register set an HttpOnly `eb_session` cookie (plus return a Bearer token) so `/api/export` works from a normal download link.
+- Local `server.py` + SQLite flow below is unchanged and still used for local/offline development (`python server.py`).
+- Redeploy: `vercel --prod` from the project root (Vercel CLI logged in, project linked, `BLOB_READ_WRITE_TOKEN` from the linked Vercel Blob store). Optional `BLOB_STATE_PREFIX` env var isolates an environment's Blob prefix (default `event-billing`).
+- ⚠️ Demo accounts (`admin/admin123`, `manager/manager123`, `user/user123`) are seeded on first use and public registration lets the user pick any role (`admin`/`manager`/`user`). On a public URL change the default passwords immediately.
 
 ## Features
 
@@ -90,6 +101,9 @@ event-billing-app/
 ├── index.html        — app shell (styles/JS static/ me)
 ├── login.html        — login / register shell (styles/JS static/ me)
 ├── server.py         — local server: static app + JSON API (ThreadingHTTPServer, stdlib only)
+├── api/index.py      — Vercel serverless API (same REST contract, Vercel Blob storage)
+├── vercel.json       — `/api/*` rewrites → `api/index.py`
+├── .vercelignore     — cloud upload se local DB/tests/docs/secrets exclude
 ├── auth.py           — roll-based auth: users, PBKDF2, sessions, permissions
 ├── db.py             — SQLite layer: normalized tables ↔ app state, revisions, backups
 ├── schema.sql        — SQLite schema

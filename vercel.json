@@ -1,0 +1,21 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    { "source": "/api/auth/login", "destination": "/api/index?route=login" },
+    { "source": "/api/auth/register", "destination": "/api/index?route=register" },
+    { "source": "/api/auth/logout", "destination": "/api/index?route=logout" },
+    { "source": "/api/auth/me", "destination": "/api/index?route=me" },
+    { "source": "/api/auth/users", "destination": "/api/index?route=users" },
+    { "source": "/api/auth/users/:id", "destination": "/api/index?route=user&id=:id" },
+    { "source": "/api/state", "destination": "/api/index?route=state" },
+    { "source": "/api/health", "destination": "/api/index?route=health" },
+    { "source": "/api/export", "destination": "/api/index?route=export" },
+    { "source": "/api/import", "destination": "/api/index?route=import" },
+    { "source": "/api/estimates", "destination": "/api/index?route=estimates" },
+    { "source": "/api/estimates/:id", "destination": "/api/index?route=estimate&id=:id" },
+    { "source": "/api/bills", "destination": "/api/index?route=bills" },
+    { "source": "/api/bills/:id", "destination": "/api/index?route=bill&id=:id" },
+    { "source": "/api/catalog", "destination": "/api/index?route=catalog" },
+    { "source": "/api/customers", "destination": "/api/index?route=customers" }
+  ]
+}

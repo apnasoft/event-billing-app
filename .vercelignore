@@ -1,0 +1,23 @@
+# Vercel par sirf web app (static files) + serverless API jata hai.
+# Local SQLite server, real DB/backups, tests, docs aur secrets upload NAHI hote.
+.git
+.vercel
+__pycache__
+*.pyc
+tests
+data
+server.py
+db.py
+schema.sql
+auth.py
+start.bat
+README.md
+.gitignore
+.env
+.env.*
+*.zip
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+backups
