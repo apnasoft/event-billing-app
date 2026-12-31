@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Event Billing — Login</title>
+<script>/* theme app ke picker se sync karo, paint se pehle (flash na ho) */(function(){try{var t=localStorage.getItem("eventBilling.theme");if(t!=="light"&&t!=="dark"&&t!=="night"&&t!=="vivid"){t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";}document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
+<link rel="stylesheet" href="static/css/login.css">
+</head>
+<body>
+<div class="wrap">
+
+  <aside class="brand">
+    <div class="brand-top">
+      <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/><path d="M9.5 8h5"/><path d="M9.5 12h5"/></svg></div>
+      <div class="logo-text"><strong>Event Billing</strong><span>Estimate &amp; Bill</span></div>
+    </div>
+    <h1>Estimates, GST bills &amp;<br>payments — one place.</h1>
+    <p class="lead">Catalog, estimate builder, packages, Tally-style GST invoices and payment tracking for your event business. Works fully offline.</p>
+    <ul class="features">
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Estimate → GST bill in one click</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Single-page A4 PDF, ready to print</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Payments &amp; balance dues, never over-collected</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Design Studio — 20 ready-made templates</li>
+    </ul>
+    <div class="mock" aria-hidden="true">
+      <div class="mock-head">
+        <span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/></svg></span>
+        <span class="no">Bill #BL-0071</span>
+        <span class="pill">PAID</span>
+      </div>
+      <div class="mock-row"><span>LED Wall — per day</span><span class="qty">2 days</span><span class="amt">₹ 40,000</span></div>
+      <div class="mock-row"><span>Sound &amp; Lights — package</span><span class="qty">1</span><span class="amt">₹ 18,500</span></div>
+      <div class="mock-total"><span>Total (incl. GST)</span><span class="amt">₹ 58,500</span></div>
+    </div>
+    <div class="brand-foot">Data stays on your computer · SQLite · No internet needed</div>
+  </aside>
+
+  <main class="panel">
+    <div class="card">
+      <h2 class="sr-title" style="margin:0 0 4px;font-size:24px">Welcome</h2>
+      <p style="margin:0 0 20px;color:var(--muted);font-size:14px" id="subTitle">Sign in to continue to Event Billing.</p>
+
+      <div class="tabs" id="seg" role="tablist" aria-label="Login or register" data-active="login">
+        <div class="thumb" aria-hidden="true"></div>
+        <button type="button" id="tabLogin" role="tab" aria-selected="true" aria-controls="loginForm">Login</button>
+        <button type="button" id="tabReg" role="tab" aria-selected="false" aria-controls="regForm">Register</button>
+      </div>
+
+      <form id="loginForm" role="tabpanel" novalidate>
+        <div class="field">
+          <label for="lu">Username</label>
+          <div class="ctrl">
+            <svg class="lead-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.3 3.6-5.5 8-5.5s8 2.2 8 5.5"/></svg>
+            <input id="lu" name="username" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="your username" required>
+          </div>
+        </div>
+        <div class="field">
+          <label for="lp">Password</label>
+          <div class="ctrl has-trailing">
+            <svg class="lead-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+            <input id="lp" name="password" type="password" autocomplete="current-password" placeholder="••••••••" required>
+            <button type="button" class="eye" data-for="lp" aria-label="Show password" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          </div>
+        </div>
+        <button type="submit" class="btn"><span class="spinner" aria-hidden="true"></span><span class="btn-label">Sign in</span></button>
+      </form>
+
+      <form id="regForm" role="tabpanel" hidden novalidate>
+        <div class="field">
+          <label for="ru">Username</label>
+          <div class="ctrl">
+            <svg class="lead-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.3 3.6-5.5 8-5.5s8 2.2 8 5.5"/></svg>
+            <input id="ru" name="username" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="3–32 letters, digits, _ . -" required>
+          </div>
+        </div>
+        <div class="field">
+          <label for="rp">Password</label>
+          <div class="ctrl has-trailing">
+            <svg class="lead-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+            <input id="rp" name="password" type="password" autocomplete="new-password" placeholder="min. 6 characters" required>
+            <button type="button" class="eye" data-for="rp" aria-label="Show password" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          </div>
+          <div class="strength" id="strength" data-level="0" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <div class="strength-label" id="strengthLabel" aria-live="polite"></div>
+        </div>
+        <div class="field">
+          <label for="rpc">Confirm password</label>
+          <div class="ctrl has-trailing">
+            <svg class="lead-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><path d="M9.5 15.5l1.8 1.8 3.2-3.3"/></svg>
+            <input id="rpc" name="confirm" type="password" autocomplete="new-password" placeholder="same password again" required>
+            <button type="button" class="eye" data-for="rpc" aria-label="Show password" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label for="rrole">Role</label>
+          <div class="ctrl">
+            <svg class="lead-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.2 8.4-7 10-3.8-1.6-7-5-7-10V6l7-3z"/><path d="M9.5 12l1.8 1.8L15 10.5"/></svg>
+            <select id="rrole" name="role" required aria-describedby="roleDesc">
+              <option value="user" selected>User — own data only</option>
+              <option value="manager">Manager — full app data</option>
+              <option value="admin">Admin — full access</option>
+            </select>
+            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+          </div>
+          <p class="role-desc" id="roleDesc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".6" fill="currentColor"/></svg><span id="roleDescText"></span></p>
+        </div>
+        <button type="submit" class="btn"><span class="spinner" aria-hidden="true"></span><span class="btn-label">Create account</span></button>
+      </form>
+
+      <div class="msg err" id="err" role="alert">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><circle cx="12" cy="16.5" r=".6" fill="currentColor"/></svg>
+        <span id="errText"></span>
+      </div>
+
+      <div class="demo">
+        <div class="demo-title">Demo accounts — click to fill</div>
+        <div class="chips">
+          <button type="button" class="chip" data-u="admin" data-p="admin123">admin<span>/</span>admin123</button>
+          <button type="button" class="chip" data-u="manager" data-p="manager123">manager<span>/</span>manager123</button>
+          <button type="button" class="chip" data-u="user" data-p="user123">user<span>/</span>user123</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="static/js/login.js"></script>
+</body>
+</html>

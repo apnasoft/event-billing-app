@@ -1,0 +1,20 @@
+Thumbs.db
+desktop.ini
+.DS_Store
+*.log
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# SQLite database + backups (real business data — never commit)
+data/*.db
+data/**/*.db
+data/*.db-*
+data/**/*.db-*
+data/backups/
+
+# Auth DB (ab data/auth.db me — data/*.db pattern cover karta hai; root wale legacy copies bhi)
+auth.db
+auth.db-*

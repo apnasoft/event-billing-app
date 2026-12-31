@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Event Billing — Estimate &amp; Bill</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%235b4bd6'/%3E%3Ctext x='32' y='47' font-size='40' text-anchor='middle' fill='white' font-family='Arial,sans-serif' font-weight='700'%3E%E2%82%B9%3C/text%3E%3C/svg%3E">
+<script>/* theme ko paint se pehle lagao (flash na ho) */(function(){try{var t=localStorage.getItem("eventBilling.theme");if(t==="light"||t==="dark"||t==="night"||t==="vivid")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<link rel="stylesheet" href="static/css/app.css">
+</head>
+<body>
+<div class="wrap">
+  <aside class="sidebar no-print">
+    <div class="brand">
+      <div class="logo-badge" id="sideLogo">E</div>
+      <div><b id="sideBizName">Event Billing</b><span>Estimate · Bill · PDF</span></div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="theme-pick" id="themePick"></div>
+    <div class="side-foot"><b id="sideOwner">Owner</b><span>Single-owner MVP · INR (₹)<br>Data saved in this browser</span><div class="auth-user" id="authUser" hidden></div><div class="sync-line off" id="syncStatus"><i></i><span>Storage check ho raha hai…</span></div><button type="button" class="logout-btn" id="logoutBtn" onclick="doLogout()" hidden title="Session band karke login page par wapas jao">🚪 Logout</button></div>
+  </aside>
+  <main class="main" id="app"></main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="static/js/app.js"></script>
+</body>
+</html>
